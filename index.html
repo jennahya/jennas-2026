@@ -1863,7 +1863,7 @@ const BFS={
  eliza:{n:'Eliza',pal:{h:'#7a4a2a',H:'#b07a48',s:'#f2cdb6',k:'#0b0b0b',l:'#c4505c',K:'#1d1d22',p:'#f4a8c8',r:'#7a1f24',w:'#f3ece0'},
   rows:["....hHhhHh......","...hHhhhhHh.....","..hHhssssshH....","..hhsksskshh....","..Hhsssssshh....","..hhsslsssHh....",".hHhhssssshhH...",".hhH.KssK.Hhh...",".hHhKKKKKKhHh...","..hhKKpKKKhh....","..hsKKpsKKsh....","...sKKKKKKs.....","....KKKKKK......","....rwrrwr......","....rwrrwr......","....rw..rw......","....rw..rw......","....rw..rw......","....rw..rw......","...kkk..kkk....."]}};
 const BF_CH=['jenna','samea','raymond','eliza'],BF_NM={jenna:'Jenna',samea:'Samea',raymond:'Raymond',eliza:'Eliza'};
-let BFIMG=null;function bfImgs(){if(BFIMG)return BFIMG;BFIMG={};for(const k in BFS)BFIMG[k]=bakeMap(BFS[k].rows,BFS[k].pal);BFIMG.jenna=FR[0];BFIMG.boss=bfBoss(false);BFIMG.bossG=bfBoss(true);BFIMG.pile=bfPile();BFIMG.julio=bakeMap(['....hhhhh.....','...hhhhhhh....','...hsssssh....','...sksssks....','...sssssss....','...bbkkkbb....','....bbbbb.....','.....sss......','...TTTTTTT....','..sTTTTTTTs...','..sTTTTTTTs...','...TTTTTTT....','...jjjjjjj....','...jj...jj....','...jj...jj....','..kkk...kkk...'],{h:'#2a1a12',s:'#e9b892',k:'#0b0b0b',b:'#5a3a26',T:'#f4f4f4',j:'#3a5fa0'});return BFIMG}
+let BFIMG=null;function bfImgs(){if(BFIMG)return BFIMG;BFIMG={};for(const k in BFS)BFIMG[k]=bakeMap(BFS[k].rows,BFS[k].pal);BFIMG.jenna=FR[0];BFIMG.boss=bfBoss(false);BFIMG.bossG=bfBoss(true);BFIMG.pile=bfPile();BFIMG.julio=bakeMap(['....hhhhh.....','...hhhhhhh....','...hsssssh....','...sksssks....','...sssssss....','...sbbbbbs....','....sskss.....','.....sss......','...TTTTTTT....','..sTTTTTTTs...','..sTTTTTTTs...','...TTTTTTT....','...jjjjjjj....','...jj...jj....','...jj...jj....','..kkk...kkk...'],{h:'#2a1a12',s:'#e9b892',k:'#0b0b0b',b:'#5a3a26',T:'#f4f4f4',j:'#3a5fa0'});return BFIMG}
 function bfBoss(glow){const c=document.createElement('canvas');c.width=30;c.height=52;const g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
  R('#000',6,17,18,35);R('#221b4d',7,18,16,34);R('#2e2666',8,19,3,32);R('#2e2666',19,19,3,32);
  R('#151033',14,19,2,32);R('#3b3380',10,19,4,8);R('#3b3380',16,19,4,8);R('#0d0a24',9,34,12,2);
@@ -1871,14 +1871,14 @@ function bfBoss(glow){const c=document.createElement('canvas');c.width=30;c.heig
  R('#000',3,20,4,24);R('#221b4d',4,21,2,22);R('#000',23,20,4,24);R('#221b4d',24,21,2,22);
  R('#e9b892',4,43,2,3);R('#e9b892',24,43,2,3);R('#e8c030',4,40,2,2);R('#fff3a0',4,40,1,1);
  R('#000',6,0,18,19);R('#4a4a58',7,1,16,17);R('#5c5c6c',8,1,13,3);
- R('#e9b892',10,6,10,11);R('#d39a74',10,12,10,1);R('#5a3a26',10,13,10,4);R('#3a2418',11,14,8,3);R('#e9b892',13,15,4,1);R('#5a3a26',12,12,6,1);
+ R('#e9b892',10,6,10,11);R('#d39a74',10,16,10,1);R('#4a2e1e',12,12,6,1);R('#4a2e1e',11,13,2,1);R('#4a2e1e',17,13,2,1);R('#b5706a',13,14,4,1);
  R('#000',9,7,12,4);R(glow?'#ffffff':'#101018',10,8,4,2);R(glow?'#ffffff':'#101018',16,8,4,2);
  if(glow){R('#9fb2ff',9,7,6,1);R('#9fb2ff',15,7,6,1)}else{R('#5a5a78',11,8,1,1);R('#5a5a78',17,8,1,1)}
  R('#000',9,50,5,2);R('#000',16,50,5,2);return c}
 function bfPile(){const c=document.createElement('canvas');c.width=26;c.height=10;const g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
  R('#000',0,3,26,7);R('#221b4d',1,4,24,5);R('#2e2666',3,4,8,2);R('#4a4a58',15,4,9,3);R('#bfb7ff',8,6,1,1);R('#bfb7ff',12,7,1,1);
  R('#000',8,0,10,3);R('#101018',9,1,3,1);R('#101018',14,1,3,1);return c}
-const BF_Q=["man's gotta have a hobby","yeah my bitch she bad","how deep does the rabbit hole go"];
+const BF_Q=["man's gotta have a hobby","yeah my bitch she bad","how deep does the rabbit hole go","i know about oculus"];
 function bfBubble(g,txt,x,y){g.font='7px "Press Start 2P",monospace';const w=Math.ceil(g.measureText(txt).width)+10,h=15;x=Math.max(3,Math.min(317-w,x-w));
  g.fillStyle='#000';g.fillRect(x-1,y-1,w+2,h+2);g.fillStyle='#fff';g.fillRect(x,y,w,h);
  g.fillStyle='#000';g.fillRect(x+w-14,y+h+1,5,2);g.fillRect(x+w-12,y+h+3,3,2);g.fillStyle='#fff';g.fillRect(x+w-13,y+h,3,2);
