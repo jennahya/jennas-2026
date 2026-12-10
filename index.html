@@ -1863,7 +1863,7 @@ const BFS={
  eliza:{n:'Eliza',pal:{h:'#7a4a2a',H:'#b07a48',s:'#f2cdb6',k:'#0b0b0b',l:'#c4505c',K:'#1d1d22',p:'#f4a8c8',r:'#7a1f24',w:'#f3ece0'},
   rows:["....hHhhHh......","...hHhhhhHh.....","..hHhssssshH....","..hhsksskshh....","..Hhsssssshh....","..hhsslsssHh....",".hHhhssssshhH...",".hhH.KssK.Hhh...",".hHhKKKKKKhHh...","..hhKKpKKKhh....","..hsKKpsKKsh....","...sKKKKKKs.....","....KKKKKK......","....rwrrwr......","....rwrrwr......","....rw..rw......","....rw..rw......","....rw..rw......","....rw..rw......","...kkk..kkk....."]}};
 const BF_CH=['jenna','samea','raymond','eliza'],BF_NM={jenna:'Jenna',samea:'Samea',raymond:'Raymond',eliza:'Eliza'};
-let BFIMG=null;function bfImgs(){if(BFIMG)return BFIMG;BFIMG={};for(const k in BFS)BFIMG[k]=bakeMap(BFS[k].rows,BFS[k].pal);BFIMG.jenna=FR[0];BFIMG.boss=bfBoss(false);BFIMG.bossG=bfBoss(true);BFIMG.pile=bfPile();BFIMG.julio=bakeMap(['....hhhhh.....','...hhhhhhh....','...hsssssh....','...sksssks....','...sssssss....','...sbbbbbs....','....sskss.....','.....sss......','...TTTTTTT....','..sTTTTTTTs...','..sTTTTTTTs...','...TTTTTTT....','...jjjjjjj....','...jj...jj....','...jj...jj....','..kkk...kkk...'],{h:'#2a1a12',s:'#e9b892',k:'#0b0b0b',b:'#5a3a26',T:'#f4f4f4',j:'#3a5fa0'});return BFIMG}
+let BFIMG=null;function bfImgs(){if(BFIMG)return BFIMG;BFIMG={};for(const k in BFS)BFIMG[k]=bakeMap(BFS[k].rows,BFS[k].pal);BFIMG.jenna=FR[0];BFIMG.boss=bfBoss(false);BFIMG.bossG=bfBoss(true);BFIMG.pile=bfPile();BFIMG.cat=bakeMap(['o...o..............','oo.oo..............','okoko..............','ookoooooooooooooo..','okokOoOoOoOoOoOooo.','oooooooooooooooooo.','oopooOoOoOoOooo..oo','.ooo.o.o....o.o...o','.....o.o....o.o....'],{o:'#e8913a',O:'#b8621e',k:'#0b0b0b',p:'#f48aa0'});BFIMG.julio=bakeMap(['....hhhhh.....','...hhhhhhh....','...hsssssh....','...sksssks....','...sssssss....','...sbbbbbs....','....sskss.....','.....sss......','...TTTTTTT....','..sTTTTTTTs...','..sTTTTTTTs...','...TTTTTTT....','...jjjjjjj....','...jj...jj....','...jj...jj....','..kkk...kkk...'],{h:'#2a1a12',s:'#e9b892',k:'#0b0b0b',b:'#5a3a26',T:'#f4f4f4',j:'#3a5fa0'});return BFIMG}
 function bfBoss(glow){const c=document.createElement('canvas');c.width=30;c.height=52;const g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
  R('#000',6,17,18,35);R('#221b4d',7,18,16,34);R('#2e2666',8,19,3,32);R('#2e2666',19,19,3,32);
  R('#151033',14,19,2,32);R('#3b3380',10,19,4,8);R('#3b3380',16,19,4,8);R('#0d0a24',9,34,12,2);
@@ -1950,6 +1950,7 @@ function bfDraw(now){const g=BF.g,b=bfBossState(),t=now/1000;g.fillStyle='#12121
  g.fillStyle='rgba(255,255,255,.06)';for(let x=0;x<320;x+=8)g.fillRect(x,0,1,180);for(let y=0;y<180;y+=8)g.fillRect(0,y,320,1);
  // circus stripes on the floor
  for(let i=0;i<20;i++){g.fillStyle=i%2?'#1a1a40':'#14142c';g.fillRect(i*16,150,16,30)}g.fillStyle='#fff';g.fillRect(0,150,320,1);
+ if(BFIMG&&BFIMG.cat)g.drawImage(BFIMG.cat,132,156,BFIMG.cat.width*2,BFIMG.cat.height*2);
  // boss
  if(b){const by=b.y,hit=b.st==='won';const las=bfLasers(b),charging=las.some(l=>l.a<.6);
   if(!hit){g.drawImage(charging&&Math.floor(t*12)%2?BFIMG.bossG:BFIMG.boss,BF_BX,Math.round(by),60,104);const qi=+b.q;if(qi>=0&&BF_Q[qi])bfBubble(g,BF_Q[qi],BF_BX+2,Math.max(30,Math.round(by)+2))}
