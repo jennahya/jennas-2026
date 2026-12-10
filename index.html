@@ -1897,7 +1897,7 @@ function bfStop(){if(!BF.on)return;BF.on=false;try{BF.room&&BF.room.leave()}catc
 function bfTaken(){const t={};(BF.peers||[]).forEach(p=>{if(!(p.isMe&&p.sameTab)&&p.presence&&p.presence.ch)t[p.presence.ch]=1});return t}
 function bfLobby(){const o=P.querySelector('#bfo'),h=P.querySelector('#bfh');if(!o)return;if(BF.me){o.hidden=true;return}o.hidden=false;const tk=bfTaken(),n=Object.keys(tk).length;
  o.innerHTML=`<b>the Big E awaits</b><span>${BF.room?(n?n+' in the fight · pick who you are':'pick who you are · friends who open this door join you'):'pick who you are'}</span><div class="bfp">${BF_CH.map(k=>`<button data-bfc="${k}" ${tk[k]?'disabled':''}><img src="${BFIMG[k].toDataURL()}" alt=""><i>${BF_NM[k]}</i>${tk[k]?'<em>in game</em>':''}</button>`).join('')}</div>`;
- if(h)h.textContent=TOUCH?'drag on the left to move · tap the right side to jump · ✦ button to throw':'arrows / wasd to move · space to jump · x or click to throw circus stuff'}
+ if(h)h.textContent=TOUCH?'drag on the left to move · tap the right side to jump · ✦ to throw':'← → to move · ↑ to jump · space to throw circus stuff'}
 function bfPick(k){if(bfTaken()[k])return;BF.me=k;BF.x=40+Math.random()*60;BF.y=110+Math.random()*40;BF.z=0;BF.vz=0;BF.hp=5;BF.ko=0;P.querySelector('#bfo').hidden=true;SFX.door();bfSend(true)}
 function bfJump(){if(!BF.me||BF.ko>0||(BF.z||0)>0)return;BF.vz=210;BF.z=.01;tone(520,.06,0,'square',.04);tone(780,.06,.05,'square',.04)}
 function bfThrow(){if(!BF.me||BF.ko>0||BF.cd>0)return;const b=bfBossState();if(!b||b.st!=='fight')return;BF.cd=.3;
@@ -1928,8 +1928,8 @@ function bfLasers(b){if(!b)return[];const ag=b._at&&BF.room&&!bfAmHost()?(perfor
 function bfStep(dt){if(bfAmHost())bfHostStep(dt);else BF.boss=null;const b=bfBossState();
  if(b&&b.r!==BF.dmgR){BF.dmgR=b.r;BF.dmg=0}
  BF.cd-=dt;BF.inv-=dt;if(BF.ko>0){BF.ko-=dt;if(BF.ko<=0){BF.hp=5;BF.inv=1.5}}
- if(BF.ko<=0){let dx=(KEY.ArrowRight||BF.keys.d?1:0)-(KEY.ArrowLeft||BF.keys.a?1:0),dy=(KEY.ArrowDown||BF.keys.s?1:0)-(KEY.ArrowUp||BF.keys.w?1:0);
-  if(BF.tch){const ddx=BF.tch.x-BF.x,ddy=BF.tch.y-BF.y,d=Math.hypot(ddx,ddy);if(d>4){dx=ddx/d;dy=ddy/d}}
+ if(BF.ko<=0){let dx=(KEY.ArrowRight||BF.keys.d?1:0)-(KEY.ArrowLeft||BF.keys.a?1:0),dy=0;
+  if(BF.tch){const ddx=BF.tch.x-BF.x,ddy=BF.tch.y-BF.y,d=Math.hypot(ddx,ddy);if(Math.abs(ddx)>4)dx=Math.sign(ddx)}
   BF.vz=(BF.vz||0)-520*dt;BF.z=Math.max(0,(BF.z||0)+BF.vz*dt);if(BF.z<=0)BF.vz=0;
   const m=Math.hypot(dx,dy)||1;BF.x+=dx/m*95*dt;BF.y+=dy/m*80*dt;if(dx)BF.f=dx>0?1:-1;BF.x=Math.max(8,Math.min(200,BF.x));BF.y=Math.max(46,Math.min(172,BF.y))}
  BF.pr.forEach(q=>{q.vy+=260*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.a+=dt*14;
@@ -1980,7 +1980,7 @@ function bfDraw(now){const g=BF.g,b=bfBossState(),t=now/1000;g.fillStyle='#12121
   for(let i=0;i<5;i++){g.fillStyle='#000';g.fillRect(6+i*9,6,8,8);g.fillStyle=i<BF.hp?'#4f9bff':'#2a2a3a';g.fillRect(7+i*9,7,6,6)}
   if(BF.ko>0){g.fillStyle='#fff';g.font='7px "Press Start 2P",monospace';g.fillText('KO! back in '+Math.ceil(BF.ko),6,20)}}
  BF.fx.forEach(p=>{g.fillStyle=p.c;g.fillRect(Math.round(p.x),Math.round(p.y),2,2)})}
-addEventListener('keydown',e=>{if(!BF.on||!BF.me||S.mode!=='room')return;const k=e.key.toLowerCase();if(k===' '){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)bfJump()}else if(k==='x'||k==='j'||k==='f'||k==='enter'){e.preventDefault();e.stopImmediatePropagation();bfThrow()}else if('wasd'.includes(k)&&k.length===1)BF.keys[k]=1;else if(k.startsWith('arrow'))e.preventDefault()},true);
+addEventListener('keydown',e=>{if(!BF.on||!BF.me||S.mode!=='room')return;const k=e.key.toLowerCase();if(k==='arrowup'||k==='w'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)bfJump()}else if(k===' '||k==='x'||k==='j'||k==='f'||k==='enter'){e.preventDefault();e.stopImmediatePropagation();bfThrow()}else if('wasd'.includes(k)&&k.length===1)BF.keys[k]=1;else if(k.startsWith('arrow'))e.preventDefault()},true);
 addEventListener('keyup',e=>{if(!BF.on)return;const k=e.key.toLowerCase();if('wasd'.includes(k)&&k.length===1)BF.keys[k]=0});
 /* ---- recycle bin shooter ---- */
 let SG=null;const SGW=240,SGH=112,SGY=SGH-27;
