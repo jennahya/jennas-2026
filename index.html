@@ -1883,7 +1883,7 @@ const BFS={
  eliza:{n:'Eliza',pal:{h:'#7a4a2a',H:'#b07a48',s:'#f2cdb6',k:'#0b0b0b',l:'#c4505c',K:'#1d1d22',p:'#f4a8c8',r:'#7a1f24',w:'#f3ece0'},
   rows:["....hHhhHh......","...hHhhhhHh.....","..hHhssssshH....","..hhsksskshh....","..Hhsssssshh....","..hhsslsssHh....",".hHhhssssshhH...",".hhH.KssK.Hhh...",".hHhKKKKKKhHh...","..hhKKpKKKhh....","..hsKKpsKKsh....","...sKKKKKKs.....","....KKKKKK......","....rwrrwr......","....rwrrwr......","....rw..rw......","....rw..rw......","....rw..rw......","....rw..rw......","...kkk..kkk....."]}};
 const BF_CH=['jenna','samea','raymond','eliza'],BF_NM={jenna:'Jenna',samea:'Samea',raymond:'Raymond',eliza:'Eliza'};
-let BFIMG=null;function bfImgs(){if(BFIMG)return BFIMG;BFIMG={};for(const k in BFS)BFIMG[k]=bakeMap(BFS[k].rows,BFS[k].pal);BFIMG.jenna=FR[0];BFIMG.boss=bfBoss(false);BFIMG.bossG=bfBoss(true);BFIMG.pile=bfPile();BFIMG.cat=bakeMap(['o...o..............','oo.oo..............','okoko..............','ookoooooooooooooo..','okokOoOoOoOoOoOooo.','oooooooooooooooooo.','oopooOoOoOoOooo..oo','.ooo.o.o....o.o...o','.....o.o....o.o....'],{o:'#e8913a',O:'#b8621e',k:'#0b0b0b',p:'#f48aa0'});BFIMG.julio=bakeMap(['....hhhhh.....','...hhhhhhh....','...hsssssh....','...sksssks....','...sssssss....','...sbbbbbs....','....sskss.....','.....sss......','...TTTTTTT....','..sTTTTTTTs...','..sTTTTTTTs...','...TTTTTTT....','...jjjjjjj....','...jj...jj....','...jj...jj....','..kkk...kkk...'],{h:'#2a1a12',s:'#e9b892',k:'#0b0b0b',b:'#5a3a26',T:'#f4f4f4',j:'#3a5fa0'});return BFIMG}
+let BFIMG=null;function bfImgs(){if(BFIMG)return BFIMG;BFIMG={};for(const k in BFS)BFIMG[k]=bakeMap(BFS[k].rows,BFS[k].pal);BFIMG.jenna=FR[0];BFIMG.boss=bfBoss(false);BFIMG.bossG=bfBoss(true);BFIMG.pile=bfPile();BFIMG.cat=bakeMap(['o...o..............','oo.oo..............','okoko..............','ookoooooooooooooo..','okokOoOoOoOoOoOooo.','oooooooooooooooooo.','oopooOoOoOoOooo..oo','.ooo.o.o....o.o...o','.....o.o....o.o....'],{o:'#e8913a',O:'#b8621e',k:'#0b0b0b',p:'#f48aa0'});BFIMG.julio=bakeMap(['....hhhhh.....','...hhhhhhh....','...hhssshh....','...kkgkkgk....','...skkskks....','...sbbbbbs....','....sskss.....','.....sss......','...TTtTTTT....','..sTTTtTTTs...','..sTTTTTTTs...','...TTTTTTT....','...jjjjjjj....','...jj...jj....','...jj...jj....','..kkk...kkk...'],{h:'#0d0a0a',s:'#e9b892',k:'#0b0b0b',g:'#6a6a88',b:'#1a1010',T:'#26262e',t:'#3a3a46',j:'#18181e'});return BFIMG}
 function bfBoss(glow){const c=document.createElement('canvas');c.width=30;c.height=52;const g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
  R('#000',6,17,18,35);R('#221b4d',7,18,16,34);R('#2e2666',8,19,3,32);R('#2e2666',19,19,3,32);
  R('#151033',14,19,2,32);R('#3b3380',10,19,4,8);R('#3b3380',16,19,4,8);R('#0d0a24',9,34,12,2);
@@ -2040,7 +2040,7 @@ function bfDraw(now){const g=BF.g,b=bfBossState()||{y:46,hp:40,max:40,st:'lobby'
    if(b.w<1.2){g.save();g.globalAlpha=1-fl;g.drawImage(BFIMG.boss,BF_BX,Math.round(by)+fl*40,60,104);g.restore()}
    g.drawImage(BFIMG.pile,BF_BX+22,142,46,18);
    if(b.w>.9){const jx=BF_BX+30-BFIMG.julio.width,jy=150-BFIMG.julio.height*2+Math.round(Math.abs(Math.sin(b.w*6))*-3);g.drawImage(BFIMG.julio,jx-10,jy,BFIMG.julio.width*2,BFIMG.julio.height*2);
-    g.fillStyle='#fff';g.font='600 9px "Pixelify Sans",monospace';g.textAlign='center';g.fillText('JULIO',BF_BX+24,jy-10);if(b.w>1.8)bfBubble(g,'...hi',BF_BX+34,jy-34)}}
+    g.fillStyle='#fff';g.font='600 9px "Pixelify Sans",monospace';g.textAlign='center';g.fillText('JULIO',BF_BX+24,jy-10);if(b.w>1.8)bfBubble(g,"ya'll too ugly anyway",BF_BX+34,jy-34)}}
   const ox=BF_BX+23,oy=by+17;
   for(const l of las){const ex=ox+Math.cos(l.g)*420,ey=oy+Math.sin(l.g)*420;g.lineCap='square';
    if(l.a<.6){if(Math.floor(l.a*16)%2){g.strokeStyle='rgba(255,70,70,.7)';g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(ox,oy);g.lineTo(ex,ey);g.stroke();g.setLineDash([])}}
@@ -2048,7 +2048,7 @@ function bfDraw(now){const g=BF.g,b=bfBossState()||{y:46,hp:40,max:40,st:'lobby'
   // boss hp
   g.fillStyle='#000';g.fillRect(70,6,180,11);g.fillStyle='#fff';g.fillRect(71,7,178,9);g.fillStyle='#0b0bdf';g.fillRect(72,8,Math.round(176*Math.max(0,b.hp)/b.max),7);
   g.fillStyle='#fff';g.font='700 11px "Pixelify Sans",monospace';g.textBaseline='top';g.textAlign='center';g.fillStyle='#fff';g.fillText('THE BIG E',160,19);
-  if(hit){g.font='700 15px "Pixelify Sans",monospace';g.textAlign='center';g.fillStyle='#fff';g.fillText('THE BIG E IS DEFEATED!',150,70);g.font='600 10px "Pixelify Sans",monospace';g.fillText('it was just julio all along',150,86);g.font='600 10px "Pixelify Sans",monospace';g.fillText('back to the lobby in '+Math.max(0,Math.ceil(7-b.w))+'…',150,100);
+  if(hit){g.font='700 15px "Pixelify Sans",monospace';g.textAlign='center';g.fillStyle='#fff';g.fillText('THE BIG E IS DEFEATED!',150,38);g.font='600 10px "Pixelify Sans",monospace';g.fillText('it was just julio all along',150,54);g.font='600 10px "Pixelify Sans",monospace';g.fillText('back to the lobby in '+Math.max(0,Math.ceil(7-b.w))+'…',150,66);
    if(Math.random()<.5)BF.fx.push({x:Math.random()*320,y:-2,vx:0,vy:40,l:2,c:['#fff','#4f9bff','#a57cf0','#f3d21b'][Math.floor(Math.random()*4)]})}
   g.textAlign='left'}
  // other players
