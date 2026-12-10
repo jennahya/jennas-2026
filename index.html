@@ -495,6 +495,17 @@ button{font:inherit;cursor:pointer}
 @keyframes dkpop{from{opacity:0;scale:.9}}
 .dkb{overflow:visible!important}
 </style>
+<style>
+/* frameless, full-window stage */
+.wrap{padding:0!important;min-height:100svh;display:grid!important;place-items:center}
+.cab{max-width:none!important;margin:0!important;padding:0!important;background:none!important;border-radius:0!important;box-shadow:none!important;display:block!important}
+.stage{width:min(100vw,calc(100svh*16/9))!important;border:0!important;border-radius:0!important;box-shadow:0 0 0 2px #000}
+.ctl{position:fixed;left:10px;bottom:10px;z-index:50;margin:0!important}
+.ctl div{flex-direction:row!important;gap:6px!important}
+.ctl button{width:34px!important;height:34px!important;border-radius:0!important;border:2px solid #000!important;box-shadow:2px 2px 0 #000!important;font-size:14px!important;opacity:.75}
+.ctl button:hover,.ctl button:focus-visible{opacity:1}
+.cab:fullscreen{background:#000!important}
+</style>
 <script>
 {
 /* ======= EDIT ME: Jenna's colours ======= */
