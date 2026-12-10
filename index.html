@@ -2124,7 +2124,7 @@ cv.addEventListener('click',e=>{if(performance.now()-lastTouch<700)return;if(S.m
 let tp=null;
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const m=S.mode;if(m!=='hubwait'&&m!=='intro')return;
  const r=cv.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;
- tp={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),side:fx<.16?'tl':fx>.84?'tr':null,sw:false};
+ const onDoor=m==='hubwait'&&doorHit(e)>=0;tp={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),side:onDoor?null:fx<.16?'tl':fx>.84?'tr':null,sw:false};
  if(tp.side)KEY[tp.side]=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!tp||e.pointerId!==tp.id)return;const dy=e.clientY-tp.y,dx=e.clientX-tp.x;
  if(!tp.sw&&dy<-30&&Math.abs(dy)>Math.abs(dx)*1.2){tp.sw=true;if(tp.side)KEY[tp.side]=false;taught=true;
