@@ -1721,7 +1721,7 @@ async function wsTry(){const el=P.querySelector('#wsi'),inp=el&&el.querySelector
 function wsiInit(go){const el=P.querySelector('#wsi');if(!el)return;
  if(!(XD.quotes||[]).length&&XD.qenc){let pw=null;try{pw=sessionStorage.getItem('ws-pw')}catch(_){}
   if(pw&&!wsiInit.tried){wsiInit.tried=1;wsUnlock(pw).then(ok=>wsiInit(go));return}
-  el.innerHTML=`<form class="wsh wslock" onsubmit="return false"><b>who said it? 🔒</b><span>besties only</span><input id="wspw" type="password" placeholder="password" autocomplete="off" aria-label="password"><button class="go" data-wsu type="submit">unlock</button></form>`;
+  el.innerHTML=`<form class="wsh wslock" onsubmit="return false"><b>who said it? 🔒</b><span>chat only</span><input id="wspw" type="password" placeholder="password" autocomplete="off" aria-label="password"><button class="go" data-wsu type="submit">unlock</button></form>`;
   el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();wsTry()});return}
  const Q=(XD.quotes||[]).filter(q=>q&&q[0]&&q[1]);
  if(!Q.length){el.innerHTML=`<div class="wsh"><b>who said it?</b><span>quotes coming soon</span></div>`;WS=null;return}
