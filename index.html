@@ -1873,7 +1873,7 @@ function bfBoss(glow){const c=document.createElement('canvas');c.width=30;c.heig
  R('#000',6,0,18,19);R('#4a4a58',7,1,16,17);R('#5c5c6c',8,1,13,3);
  R('#e9b892',10,6,10,11);R('#d39a74',10,16,10,1);R('#4a2e1e',12,12,6,1);R('#4a2e1e',11,13,2,1);R('#4a2e1e',17,13,2,1);R('#b5706a',13,14,4,1);
  R('#000',9,7,12,4);R(glow?'#ffffff':'#101018',10,8,4,2);R(glow?'#ffffff':'#101018',16,8,4,2);
- if(glow){R('#9fb2ff',9,7,6,1);R('#9fb2ff',15,7,6,1)}else{R('#5a5a78',11,8,1,1);R('#5a5a78',17,8,1,1)}
+ if(glow){R('#ff5050',9,7,6,1);R('#ff5050',15,7,6,1)}else{R('#5a5a78',11,8,1,1);R('#5a5a78',17,8,1,1)}
  R('#000',9,50,5,2);R('#000',16,50,5,2);return c}
 function bfPile(){const c=document.createElement('canvas');c.width=26;c.height=10;const g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
  R('#000',0,3,26,7);R('#221b4d',1,4,24,5);R('#2e2666',3,4,8,2);R('#4a4a58',15,4,9,3);R('#bfb7ff',8,6,1,1);R('#bfb7ff',12,7,1,1);
@@ -1963,8 +1963,8 @@ function bfDraw(now){const g=BF.g,b=bfBossState(),t=now/1000;g.fillStyle='#12121
     g.fillStyle='#fff';g.font='6px "Press Start 2P",monospace';g.textAlign='center';g.fillText('JULIO',BF_BX+24,jy-10);if(b.w>1.8)bfBubble(g,'...hi',BF_BX+34,jy-34)}}
   const ox=BF_BX+23,oy=by+17;
   for(const l of las){const ex=ox+Math.cos(l.g)*420,ey=oy+Math.sin(l.g)*420;g.lineCap='square';
-   if(l.a<.6){if(Math.floor(l.a*16)%2){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(ox,oy);g.lineTo(ex,ey);g.stroke();g.setLineDash([])}}
-   else{g.strokeStyle='rgba(106,52,198,.55)';g.lineWidth=11;g.beginPath();g.moveTo(ox,oy);g.lineTo(ex,ey);g.stroke();g.strokeStyle='#4f9bff';g.lineWidth=6;g.stroke();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
+   if(l.a<.6){if(Math.floor(l.a*16)%2){g.strokeStyle='rgba(255,70,70,.7)';g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(ox,oy);g.lineTo(ex,ey);g.stroke();g.setLineDash([])}}
+   else{g.strokeStyle='rgba(190,10,20,.5)';g.lineWidth=11;g.beginPath();g.moveTo(ox,oy);g.lineTo(ex,ey);g.stroke();g.strokeStyle='#ff2424';g.lineWidth=6;g.stroke();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
   // boss hp
   g.fillStyle='#000';g.fillRect(70,6,180,11);g.fillStyle='#fff';g.fillRect(71,7,178,9);g.fillStyle='#0b0bdf';g.fillRect(72,8,Math.round(176*Math.max(0,b.hp)/b.max),7);
   g.fillStyle='#fff';g.font='8px "Press Start 2P",monospace';g.textBaseline='top';g.textAlign='center';g.fillStyle='#fff';g.fillText('THE BIG E',160,19);
