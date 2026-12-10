@@ -1655,11 +1655,9 @@ async function pjUnlock(pw){try{const d=b=>Uint8Array.from(atob(b),c=>c.charCode
  const key=await C.deriveKey({name:'PBKDF2',salt:d(XD.pjenc.s),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
  const srcs=XD.projects.sounds.map(r=>r[3]).filter(Boolean),urls={};
  const dec=async src=>{const buf=d((await (await fetch(src)).text()).trim());const pt=await C.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));urls[src]=URL.createObjectURL(new Blob([pt],{type:'audio/mpeg'}))};
- await dec(srcs[0]);await Promise.all(srcs.slice(1).map(dec));PJU.urls=urls;try{sessionStorage.setItem('pj-pw',pw)}catch(_){}return true}catch(e){return false}}
+ await dec(srcs[0]);await Promise.all(srcs.slice(1).map(dec));PJU.urls=urls;return true}catch(e){return false}}
 function pjTab(t){PJT=t;ipStop();P.querySelectorAll('[data-pjt]').forEach(b=>b.classList.toggle('on',b.dataset.pjt===t));const el=P.querySelector('#pjbody');if(!el)return;const D=XD.projects;
- if(t==='misc')t='other';if(t==='sounds'){if(XD.pjenc&&!PJU.urls){let pw=null;try{pw=sessionStorage.getItem('pj-pw')||sessionStorage.getItem('ws-pw')}catch(_){}
-   if(pw&&!PJU.tried){PJU.tried=1;el.innerHTML='<div class="pjl"><div class="wsh wslock"><b>♪ unlocking…</b></div></div>';pjUnlock(pw).then(()=>{if(PJT==='sounds')pjTab('sounds')});return}
-   el.innerHTML=`<div class="pjl"><form class="wsh wslock" onsubmit="return false"><b>my music 🔒</b><span>password please</span><input id="pjpw" type="password" placeholder="password" autocomplete="off" aria-label="password"><button class="go" type="submit">unlock</button></form></div>`;
+ if(t==='misc')t='other';if(t==='sounds'){if(XD.pjenc&&!PJU.urls){   el.innerHTML=`<div class="pjl"><form class="wsh wslock" onsubmit="return false"><b>my music 🔒</b><span>password please</span><input id="pjpw" type="password" placeholder="password" autocomplete="off" aria-label="password"><button class="go" type="submit">unlock</button></form></div>`;
    const f=el.querySelector('form');f.addEventListener('submit',async e=>{e.preventDefault();const inp=f.querySelector('input'),b=f.querySelector('button');b.disabled=true;b.textContent='…';
     const ok=await pjUnlock(inp.value.trim().toLowerCase());if(ok){SFX.win();pjTab('sounds')}else{tone(150,.2,0,'sawtooth',.06);b.disabled=false;b.textContent='unlock';inp.value='';inp.placeholder='nope, try again';f.classList.remove('shk2');void f.offsetWidth;f.classList.add('shk2');inp.focus()}});return}
   el.innerHTML=ipodHTML();ipInit(D.sounds.map(r=>[r[0],'jenna',null,r[3]?(PJU.urls&&PJU.urls[r[3]])||null:null,null,r[1]+(r[2]?' · '+r[2]:'')]))}
@@ -1741,13 +1739,11 @@ const wsShuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 function wsBest(k){const b=(XD.besties||[]).find(b=>b[0]===k);return b?b[1]:k}
 async function wsUnlock(pw){const e=XD.qenc;if(!e)return false;try{const d=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),C=crypto.subtle;
  const base=await C.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);const key=await C.deriveKey({name:'PBKDF2',salt:d(e.s),iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
- const pt=await C.decrypt({name:'AES-GCM',iv:d(e.i)},key,d(e.c));XD.quotes=JSON.parse(new TextDecoder().decode(pt));try{sessionStorage.setItem('ws-pw',pw)}catch(_){}return true}catch(_){return false}}
+ const pt=await C.decrypt({name:'AES-GCM',iv:d(e.i)},key,d(e.c));XD.quotes=JSON.parse(new TextDecoder().decode(pt));return true}catch(_){return false}}
 async function wsTry(){const el=P.querySelector('#wsi'),inp=el&&el.querySelector('#wspw');if(!inp)return;const b=el.querySelector('[data-wsu]');b.disabled=true;b.textContent='…';
  const ok=await wsUnlock(inp.value.trim().toLowerCase());if(ok){SFX.win();wsiInit()}else{tone(150,.2,0,'sawtooth',.06);b.disabled=false;b.textContent='unlock';inp.value='';inp.placeholder='nope, try again';const box=el.querySelector('.wsh');box.classList.remove('shk2');void box.offsetWidth;box.classList.add('shk2');inp.focus()}}
 function wsiInit(go){const el=P.querySelector('#wsi');if(!el)return;
- if(!(XD.quotes||[]).length&&XD.qenc){let pw=null;try{pw=sessionStorage.getItem('ws-pw')}catch(_){}
-  if(pw&&!wsiInit.tried){wsiInit.tried=1;wsUnlock(pw).then(ok=>wsiInit(go));return}
-  el.innerHTML=`<form class="wsh wslock" onsubmit="return false"><b>who said it? 🔒</b><span>chat only</span><input id="wspw" type="password" placeholder="password" autocomplete="off" aria-label="password"><button class="go" data-wsu type="submit">unlock</button></form>`;
+ if(!(XD.quotes||[]).length&&XD.qenc){  el.innerHTML=`<form class="wsh wslock" onsubmit="return false"><b>who said it? 🔒</b><span>chat only</span><input id="wspw" type="password" placeholder="password" autocomplete="off" aria-label="password"><button class="go" data-wsu type="submit">unlock</button></form>`;
   el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();wsTry()});return}
  const Q=(XD.quotes||[]).filter(q=>q&&q[0]&&q[1]);
  if(!Q.length){el.innerHTML=`<div class="wsh"><b>who said it?</b><span>quotes coming soon</span></div>`;WS=null;return}
@@ -1926,7 +1922,7 @@ function answerQuiz(b){const[qi,k]=b.dataset.qc.split(':').map(Number),s=S.qs&&S
  if(k===s.answer){card.dataset.done=1;b.classList.add('yes');SFX.win();card.querySelectorAll('.qc button').forEach(x=>x.disabled=true);
   if(s.reveal){const r=document.createElement('p');r.className='qr';r.textContent='✔ '+s.reveal;card.querySelector('.wb').append(r)}}
  else{b.classList.add('no');b.disabled=true;SFX.die();card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake')}}
-function leaveRoom(){if(typeof ipStop==='function')ipStop();if(typeof pjStop==='function'){pjStop();PJ.au=null;PJ.src=null;PJ.btn=null}if(S.mode!=='room')return;const i=S.ch;vid(null);if(!S.seen.includes(seenKey(i)))S.seen.push(seenKey(i));if(S.hall==='seasons'&&CH[i]&&CH[i].season==='summer')S.short=true;
+function leaveRoom(){if(XD.qenc)XD.quotes=[];if(typeof PJU!=='undefined'&&PJU.urls){ipStop();Object.values(PJU.urls).forEach(u=>URL.revokeObjectURL(u));PJU.urls=null}try{sessionStorage.removeItem('ws-pw');sessionStorage.removeItem('pj-pw')}catch(_){}if(typeof ipStop==='function')ipStop();if(typeof pjStop==='function'){pjStop();PJ.au=null;PJ.src=null;PJ.btn=null}if(S.mode!=='room')return;const i=S.ch;vid(null);if(!S.seen.includes(seenKey(i)))S.seen.push(seenKey(i));if(S.hall==='seasons'&&CH[i]&&CH[i].season==='summer')S.short=true;
  S.inHub=true;S.vx=0;S.jy=0;S.jv=0;S.mode='hubback';S.open=i;S.op=1;S.alpha=0;S.px=doorAt(i,hallN()).x+1;S.py=G-20;S.fade=.8;hide()}
 
 function doorHit(e){const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left)*W/r.width,ly=(e.clientY-r.top)*H/r.height;const n=hallN();for(let i=0;i<n;i++){const d=doorAt(i,n);if(lx>=d.x-4&&lx<=d.x+22&&ly>=d.y-16&&ly<=G)return i}return -1}
