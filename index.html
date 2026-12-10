@@ -1964,7 +1964,7 @@ function bfPhase(){const b=bfBossState();return (b&&b.st)||'lobby'}
 function bfAllReady(){const ps=bfPlayers();return !!BF.me&&BF.rd&&ps.every(p=>p.presence.rd)}
 function bfHostStep(dt){let b=BF.boss;if(!b){const lb=BF.lastBoss;b=BF.boss=lb?{r:+lb.r||0,max:+lb.max||40,hp:+lb.hp||40,y:46,st:lb.st||'lobby',w:+lb.w||0,cd:+lb.cd||0,las:[],t:0,nx:1.5}:{r:0,max:40,hp:40,y:46,st:'lobby',w:0,cd:0,las:[],t:0,nx:2}}
  b.t+=dt;const n=1+bfPlayers().length;b.y=46;
- if(b.st==='lobby'){b.las=[];b.q=-1;if(bfAllReady()&&(BF.go||bfPlayers().some(p=>p.presence.go))){b.st='count';b.cd=3}return}
+ if(b.st==='lobby'){b.las=[];b.q=-1;if(bfAllReady()&&(BF.go||bfPlayers().some(p=>p.presence.go))){b.r++;b.max=30+20*n;b.hp=b.max;b.st='fight';b.nx=2;b.las=[];b.q=-1;b.qa=0}return}
  if(b.st==='count'){if(!bfAllReady()){b.st='lobby';return}b.cd-=dt;if(b.cd<=0){b.r++;b.max=30+20*n;b.hp=b.max;b.st='fight';b.nx=2;b.las=[];b.q=-1;b.qa=0}return}
  if(b.st==='won'){b.w+=dt;b.las=[];b.q=-1;if(b.w>7){b.st='lobby';b.w=0}return}
  b.qa=(b.qa||0)+dt;if(b.q==null){b.q=-1;b.qa=0}if(b.qa>(b.q<0?3:2.8)){if(b.q<0){b.q=Math.floor(Math.random()*BF_Q.length)}else b.q=-1;b.qa=b.q<0?-Math.random()*2:0}
