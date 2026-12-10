@@ -1916,20 +1916,30 @@ function bfInit(){const c=P.querySelector('#bfc');if(!c)return;const g=c.getCont
  const up=e=>{if(BF.tch&&e.pointerId===BF.tch.id)BF.tch=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
 let BFROOM=null;
 /* off Claude (GitHub Pages): peer-to-peer over WebRTC (trystero, bundled as mp.js), shaped like the room capability */
-async function bfP2P(){if(!window.TRYSTERO)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='mp.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
- const room=TRYSTERO.joinRoom({appId:'jennas-2026-big-e'},'final-boss'),me=(await room.getSelf()).peerId,st=room.makeAction('st'),map=new Map(),subs=new Set();
- let mine={},myAt=Date.now(),snap=Object.freeze([]),dirty=true,lastSend=0;
- const ok=v=>v&&typeof v==='object'&&!Array.isArray(v);
+/* off Claude (GitHub Pages): presence relayed through a public MQTT broker over secure websockets, shaped like the room capability */
+async function bfMQ(){if(!window.mqtt)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='mq.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+ const me='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4),base='jennas2026-bige/v2/p/',map=new Map(),subs=new Set();
+ const URLS=window.__MQURL?[window.__MQURL]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+ let mine={},myAt=Date.now(),snap=Object.freeze([]),dirty=true,lastSend=0,pend=null,cli=null,ui=0,up=false,ever=false;
+ const pub=()=>{pend=null;lastSend=Date.now();if(!cli||!cli.connected)return;try{cli.publish(base+me,Object.keys(mine).length?JSON.stringify(mine):'',{qos:0})}catch(_){}};
+ const go=()=>{const url=URLS[ui%URLS.length];let ok=false;
+  const c=mqtt.connect(url,{clientId:'j26'+me,keepalive:20,reconnectPeriod:2500,connectTimeout:7000,clean:true,will:{topic:base+me,payload:'',qos:0,retain:false}});cli=c;
+  const t=setTimeout(()=>{if(!ok&&cli===c){try{c.end(true)}catch(_){}ui++;go()}},8000);
+  c.on('connect',()=>{ok=ever=true;clearTimeout(t);up=true;dirty=true;c.subscribe(base+'+',{qos:0});pub()});
+  c.on('close',()=>{if(cli===c){up=false;dirty=true}});
+  c.on('message',(topic,buf)=>{if(cli!==c)return;const id=topic.slice(base.length);if(!id||id===me||id.length>40)return;
+   if(!buf||!buf.length){if(map.delete(id))dirty=true;return}
+   let d;try{d=JSON.parse(new TextDecoder().decode(buf))}catch(_){return}if(!d||typeof d!=='object'||Array.isArray(d))return;
+   map.set(id,{p:Object.freeze(d),at:Date.now()});dirty=true})};
+ go();
  const build=()=>{snap=Object.freeze([{peer:me,isMe:true,sameTab:true,kind:'viewer',presence:mine,updatedAt:myAt},...[...map].map(([id,v])=>({peer:id,isMe:false,sameTab:false,kind:'viewer',presence:v.p,updatedAt:v.at}))]);dirty=false;subs.forEach(f=>{try{f({peers:snap})}catch(_){}})};
- st.onMessage((d,ctx)=>{if(!ok(d))return;map.set(ctx.peerId,{p:Object.freeze(d),at:Date.now()});dirty=true});
- room.onPeerJoin(({peerId})=>{map.has(peerId)||map.set(peerId,{p:{},at:Date.now()});dirty=true;st.send(mine,{target:peerId}).catch(()=>{})});
- room.onPeerLeave(({peerId})=>{map.delete(peerId);dirty=true});
- setInterval(()=>{const now=Date.now();for(const[id,v]of map)if(now-v.at>8000){map.delete(id);dirty=true}if(now-lastSend>1000&&Object.keys(mine).length){lastSend=now;st.send(mine).catch(()=>{})}if(dirty)build()},60);
+ setInterval(()=>{const now=Date.now();for(const[id,v]of map)if(now-v.at>6000){map.delete(id);dirty=true}if(!pend&&now-lastSend>1000&&Object.keys(mine).length)pub();if(dirty)build()},80);
  build();
- return{peers:()=>snap,connected:()=>true,onPeers(f){subs.add(f);setTimeout(()=>f({peers:snap}),0);return()=>subs.delete(f)},
-  presence(patch){const n={...mine};for(const k in patch){if(patch[k]===null)delete n[k];else n[k]=patch[k]}mine=Object.freeze(n);myAt=Date.now();dirty=true;lastSend=Date.now();return st.send(mine).catch(()=>{})},
-  leave:()=>room.leave()}}
-async function bfConnect(){try{if(!BFROOM){BFROOM=(window.claude&&claude.use)?await claude.use('room'):null;if(!BFROOM&&!(window.claude&&claude.use))BFROOM=await bfP2P()}
+ return{kindName:'web',peers:()=>snap,connected:()=>up,onPeers(f){subs.add(f);setTimeout(()=>f({peers:snap}),0);return()=>subs.delete(f)},
+  presence(patch){const n={...mine};for(const k in patch){if(patch[k]===null)delete n[k];else n[k]=patch[k]}mine=Object.freeze(n);myAt=Date.now();dirty=true;
+   const wait=100-(Date.now()-lastSend);if(wait<=0)pub();else if(!pend)pend=setTimeout(pub,wait);return Promise.resolve()},
+  leave(){try{cli&&cli.end()}catch(_){}return Promise.resolve()}}}
+async function bfConnect(){try{if(!BFROOM){BFROOM=(window.claude&&claude.use)?await claude.use('room'):null;if(!BFROOM&&!(window.claude&&claude.use))BFROOM=await bfMQ()}
  if(!BF.on)return;if(!BFROOM){BF.net='solo';BF.why=window.claude?'room unavailable here':'no connection';bfLobby();return}const r=BFROOM;BF.room=r;BF.peers=r.peers();
  BF.unp=r.onPeers(ch=>{BF.peers=ch.peers;BF.net=r.connected()?'online':'connecting';bfLobby()},e=>{BF.room=null;BF.net='solo';BF.why=(e&&e.code)||'error';bfLobby()});
  try{r.onConnection&&r.onConnection(c=>{if(BF.room===r){BF.net=c?'online':'connecting';bfLobby()}},e=>{BF.why=(e&&e.code)||'error'})}catch(_){}
@@ -1972,8 +1982,9 @@ function bfJoin(name){BF.srv=bfSrvName(name);BF.me=null;BF.rd=false;BF.boss=null
 function bfLeave(){BF.srv=null;BF.me=null;BF.rd=false;BF.boss=null;BF.lastBoss=null;if(BF.room)BF.room.presence({srv:null,rd:null,ch:null,boss:null}).catch(()=>{});bfLobby(true)}
 function bfReady(){if(!BF.me)return;BF.rd=!BF.rd;tone(BF.rd?880:440,.08,0,'square',.05);bfSend(true);bfLobby(true)}
 function bfPick(k){if(!BF.srv||!BF_CH.includes(k)||bfTaken()[k])return;if(BF.me===k)return;BF.me=k;BF.rd=false;BF.x=45+BF_CH.indexOf(k)*32+Math.random()*8;BF.y=150;BF.z=0;BF.vz=0;BF.hp=5;BF.ko=0;SFX.door();bfSend(true);bfLobby(true)}
-function bfNetLine(){const others=(BF.peers||[]).filter(p=>!p.isMe&&p.kind!=='agent').length;
- return BF.net==='online'?`online · ${others} other ${others===1?'person':'people'} here`:BF.net==='connecting'?'connecting…':'offline ('+esc(String(BF.why||'solo'))+') · you can still play solo'}
+function bfNetLine(){const others=(BF.peers||[]).filter(p=>!bfMine(p)&&p.kind!=='agent').length;
+ const via=BF.room&&BF.room.kindName==='web'?' (web)':' (claude)';
+ return BF.net==='online'?`online${via} · ${others} other ${others===1?'person':'people'} with this door open`:BF.net==='connecting'?'connecting…':'offline ('+esc(String(BF.why||'solo'))+') · you can still play solo'}
 function bfLobby(force){const o=P.querySelector('#bfo'),h=P.querySelector('#bfh');if(!o)return;const ph=BF.srv?bfPhase():'none';
  if(BF.srv&&(ph==='fight'||ph==='won')){o.hidden=true;return}o.hidden=false;let html;
  if(!BF.srv){const sv=Object.entries(bfServers()).sort((a,b)=>b[1]-a[1]).slice(0,6);
