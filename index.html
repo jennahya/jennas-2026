@@ -1597,26 +1597,29 @@ function scStep(sc,dt){if(!sc.ps)scInit(sc);sc.t+=dt;const ps=sc.ps,T=sc.t;
   if(T>2.8){sc.ph='hold';sc.t=0;sc.ps=ps.filter(p=>p.home)}}
  else if(Math.random()<dt*5)hbFlip(ps[Math.floor(Math.random()*ps.length)]);
  const[ox,oy,cw,chh]=sc.box;sc.spawn-=dt;
- if(sc.spawn<=0&&sc.st.length<(sc.ph==='cloud'?10:24)){sc.spawn=hbR(.05,.22);const vert=Math.random()<.55,word=HBS[Math.floor(Math.random()*HBS.length)].split(' '),rev=Math.random()<.4;
-  let x0=vert?Math.round(ox)-1+Math.floor(Math.random()*(cw+2)):(rev?Math.round(ox+cw)+1:Math.round(ox)-2);let y0=vert?(rev?Math.round(oy+chh)+1:Math.round(oy)-2):Math.round(oy)-1+Math.floor(Math.random()*(chh+2));
-  if(Math.random()<.5){if(vert){x0=Math.floor(Math.random()*40)}else{y0=Math.floor(Math.random()*22)}}sc.st.push({x:x0,y:y0,dx:vert?0:(rev?-1:1),dy:vert?(rev?-1:1):0,w:word,n:0,len:word.length+Math.floor(Math.random()*3),tr:[],acc:0,sp:hbR(3,6),c:Math.random()<.45?'#2f4cff':Math.random()<.5?'#8b8b98':'#cfcfd8',life:hbR(6,16)})}
- sc.st.forEach(s=>{s.acc+=dt*s.sp;while(s.acc>=1){s.acc-=1;if(s.life>0){const key=s.x+','+s.y,busy=(sc.ph==='hold'&&sc.home.has(key))||sc.st.some(o=>o!==s&&o.tr.some(q=>q.x===s.x&&q.y===s.y));s.tr.unshift({x:s.x,y:s.y,ch:busy?'':s.w[s.n%s.w.length],t:0});s.n++;s.x+=s.dx;s.y+=s.dy;s.life--;if(s.tr.length>s.len)s.tr.pop()}else s.tr.pop()}s.tr.forEach(g=>g.t+=dt)});
+ const rowsN=(sc.mk===shape2026||sc.mk===shapeEnd)?19:23;
+ while(sc.spawn<=0&&sc.st.length<(sc.ph==='cloud'?40:60)){sc.spawn+=hbR(.03,.1);const vert=Math.random()<.5,word=HBS[Math.floor(Math.random()*HBS.length)].split(' '),rev=Math.random()<.45;
+  const x0=vert?Math.floor(Math.random()*40):(rev?40:-1),y0=vert?(rev?rowsN:-1):Math.floor(Math.random()*rowsN);
+  sc.st.push({x:x0,y:y0,dx:vert?0:(rev?-1:1),dy:vert?(rev?-1:1):0,w:word,n:Math.floor(Math.random()*9),len:4+Math.floor(Math.random()*8),tr:[],acc:Math.random(),sp:hbR(3.5,6.5),c:Math.random()<.45?'#2f4cff':Math.random()<.5?'#8b8b98':'#cfcfd8',life:(vert?rowsN:40)+2})}
+ if(sc.spawn<0)sc.spawn=0;
+ const occ=new Set();sc.st.forEach(o=>o.tr.forEach(q=>{if(q.ch)occ.add(q.x+','+q.y)}));
+ sc.st.forEach(s=>{s.acc+=dt*s.sp;while(s.acc>=1){s.acc-=1;if(s.life>0){const key=s.x+','+s.y,busy=(sc.ph==='hold'&&sc.home.has(key))||occ.has(key);const ch=busy?'':s.w[s.n%s.w.length];if(ch)occ.add(key);s.tr.unshift({x:s.x,y:s.y,ch,t:0});s.n++;s.x+=s.dx;s.y+=s.dy;s.life--;if(s.tr.length>s.len)s.tr.pop()}else s.tr.pop()}s.tr.forEach(g=>g.t+=dt)});
  sc.st=sc.st.filter(s=>s.life>0||s.tr.length)}
 function sceneBg(sc,full){const now=performance.now(),dt=Math.min(.05,sc.last?(now-sc.last)/1000:0);sc.last=now;scStep(sc,dt);
  const k=bg.width/W,cs=8*k,w=bg.width,h=full?bg.height:G*k;bx.fillStyle='#121217';bx.fillRect(0,0,w,h);
  bx.fillStyle='rgba(255,255,255,.06)';const lw=Math.max(1,Math.round(k*.3));for(let xx=0;xx<=w;xx+=cs)bx.fillRect(Math.round(xx),0,lw,h);for(let yy=0;yy<=h;yy+=cs)bx.fillRect(0,Math.round(yy),w,lw);
  const g=Math.max(1,Math.round(k*.3)),sz=cs-g;
- const GL=sc.gl||(sc.gl={b:[],pops:[],tq:0,snap:null,bt:0});GL.tq+=dt;const tickNow=GL.tq>1/12;if(tickNow)GL.tq=0;
- if(tickNow||!GL.snap){GL.snap=sc.ps.map(p=>{const jit=Math.random()<.05;return[Math.round(p.x)+(jit?(Math.random()<.5?-1:1)*(1+(Math.random()<.3)):0),Math.round(p.y)+(jit&&Math.random()<.4?(Math.random()<.5?-1:1):0),Math.random()<.025]})}
+ const GL=sc.gl||(sc.gl={b:[],pops:[],tq:0,snap:null,bt:0});GL.tq+=dt;const tickNow=GL.tq>1/10;if(tickNow)GL.tq=0;
+ if(tickNow||!GL.snap){GL.snap=sc.ps.map(p=>{const jit=Math.random()<.015;return[Math.round(p.x)+(jit?(Math.random()<.5?-1:1)*(1+(Math.random()<.3)):0),Math.round(p.y)+(jit&&Math.random()<.4?(Math.random()<.5?-1:1):0),Math.random()<.006]})}
  sc.ps.forEach((p,i)=>{const sn=GL.snap[i]||[Math.round(p.x),Math.round(p.y),0];if(sn[2])return;const fx=p.fl>0?Math.abs(Math.cos(p.fl*Math.PI)):1;bx.globalAlpha=p.a;bx.fillStyle=p.c;const W2=sz*fx;bx.fillRect(Math.round(sn[0]*cs+g+(sz-W2)/2),Math.round(sn[1]*cs+g),Math.max(1,Math.round(W2)),Math.round(sz))});bx.globalAlpha=1;
- if(Math.random()<dt*14){GL.pops.push({x:Math.floor(Math.random()*40),y:Math.floor(Math.random()*(h/cs)),ch:HBSYM[Math.floor(Math.random()*HBSYM.length)],t:0,l:hbR(.15,.9),c:Math.random()<.5?'#2f4cff':Math.random()<.5?'#cfcfd8':Math.random()<.5?'#8b8b98':'#a57cf0'})}
+ if(Math.random()<dt*3){GL.pops.push({x:Math.floor(Math.random()*40),y:Math.floor(Math.random()*(h/cs)),ch:HBSYM[Math.floor(Math.random()*HBSYM.length)],t:0,l:hbR(.15,.9),c:Math.random()<.5?'#2f4cff':Math.random()<.5?'#cfcfd8':Math.random()<.5?'#8b8b98':'#a57cf0'})}
  GL.pops.forEach(q=>q.t+=dt);GL.pops=GL.pops.filter(q=>q.t<q.l);
  bx.font=`500 ${Math.round(cs*.52)}px system-ui,-apple-system,sans-serif`;bx.textAlign='center';bx.textBaseline='middle';
  sc.st.forEach(s=>s.tr.forEach(q=>{if(!q.ch)return;const fy=q.t<.22?Math.sin(q.t/.22*Math.PI/2):1;bx.save();bx.translate((q.x+.5)*cs,(q.y+.5)*cs);bx.scale(1,Math.max(.02,fy));bx.fillStyle=s.c;bx.fillText(q.ch,0,cs*.03);bx.restore()}));
  GL.pops.forEach(q=>{const f=q.t<.12?q.t/.12:q.t>q.l-.12?(q.l-q.t)/.12:1;bx.save();bx.translate((q.x+.5)*cs,(q.y+.5)*cs);bx.scale(1,Math.max(.02,f));bx.fillStyle=q.c;bx.fillText(q.ch,0,cs*.03);bx.restore()});
  bx.textAlign='left';bx.textBaseline='alphabetic';
  // glitch bands: slices of the picture jump sideways for a few frames
- GL.bt-=dt;if(GL.bt<=0){GL.bt=hbR(.05,.6);const n=Math.random()<.3?3:1;for(let k2=0;k2<n;k2++)GL.b.push({y:Math.floor(Math.random()*(h/cs)),hh:1+Math.floor(Math.random()*3),dx:(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*5)),l:hbR(.04,.18)})}
+ GL.bt-=dt;if(GL.bt<=0){GL.bt=hbR(1.5,4);const n=1;for(let k2=0;k2<n;k2++)GL.b.push({y:Math.floor(Math.random()*(h/cs)),hh:1+Math.floor(Math.random()*3),dx:(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*5)),l:hbR(.04,.18)})}
  GL.b.forEach(b=>{b.l-=dt;const y=b.y*cs,hh=Math.min(b.hh*cs,h-y);if(hh>0){try{bx.drawImage(bg,0,y,w,hh,b.dx*cs,y,w,hh)}catch(e){}if(Math.random()<.35){bx.globalAlpha=.25;bx.fillStyle=Math.random()<.5?'#6a34c6':'#1f3dff';bx.fillRect(0,y,w,Math.max(1,Math.round(cs*.3)));bx.globalAlpha=1}}});GL.b=GL.b.filter(b=>b.l>0)}
 function hallBg(){sceneBg(SC.hall,false)}
 
