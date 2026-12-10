@@ -545,7 +545,7 @@ button{font:inherit;cursor:pointer}
 .bfj input{font:600 14px/1 system-ui,sans-serif;padding:7px 9px;border:2px solid #000;box-shadow:3px 3px 0 #000;width:12em;color:#000;background:#fff}
 .bfj button,.bfsv button{background:#fff;color:#000;border:2px solid #000;box-shadow:3px 3px 0 #000;padding:7px 12px;font:700 13px/1 system-ui,sans-serif;cursor:pointer}
 .bfj button.on,.bfp button.on,.bfp button.on:hover,.bfj button.on:hover{background:#0b0bdf;color:#fff}.bfj button.lt{background:transparent;color:#fff;border-color:#fff;box-shadow:none;font-weight:500}
-.bfj button:disabled{opacity:.45;cursor:not-allowed}
+.bfj button.go{background:#0b0bdf;color:#fff;font-size:15px;padding:9px 16px}.bfj button:disabled{opacity:.45;cursor:not-allowed}
 .bfsv{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.bfsv em{font-style:normal;opacity:.6;font-weight:500}
 .bfr{list-style:none;margin:0;padding:0;display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;font:500 13px/1.3 system-ui,sans-serif}
 .bfr li{opacity:.7}.bfr li.y{opacity:1;color:#9dffb0}
@@ -1578,6 +1578,7 @@ P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.bfj!=null){const i=P.querySelector('#bfsrv');bfJoin(i?i.value:'big-e');return}
  if(b.dataset.bfs!=null){bfJoin(b.dataset.bfs);return}
  if(b.dataset.bfr!=null){bfReady();return}
+ if(b.dataset.bfg!=null){bfStart();return}
  if(b.dataset.bfl!=null){bfLeave();return}
  if(b.dataset.sgo!=null){sgStart();return}
  if(b.dataset.glbx!=null){glbClose();return}
@@ -1943,8 +1944,8 @@ async function bfConnect(){try{if(!BFROOM){BFROOM=(window.claude&&claude.use)?aw
  if(!BF.on)return;if(!BFROOM){BF.net='solo';BF.why=window.claude?'room unavailable here':'no connection';bfLobby();return}const r=BFROOM;BF.room=r;BF.peers=r.peers();
  BF.unp=r.onPeers(ch=>{BF.peers=ch.peers;BF.net=r.connected()?'online':'connecting';bfLobby()},e=>{BF.room=null;BF.net='solo';BF.why=(e&&e.code)||'error';bfLobby()});
  try{r.onConnection&&r.onConnection(c=>{if(BF.room===r){BF.net=c?'online':'connecting';bfLobby()}},e=>{BF.why=(e&&e.code)||'error'})}catch(_){}
- BF.net=r.connected()?'online':'connecting';bfLobby();if(BF.me)bfSend(true)}catch(e){BF.net='solo';BF.why=(e&&(e.code||e.message))||'error';bfLobby()}}
-function bfStop(){if(!BF.on)return;BF.on=false;try{BF.room&&BF.room.presence({srv:null,rd:null,ch:null,boss:null,pr:null,x:null,y:null,gy:null,hp:null,ko:null,r:null,dmg:null,f:null}).catch(()=>{})}catch(_){}try{BF.unp&&BF.unp()}catch(_){}BF.room=null}
+ BF.net=r.connected()?'online':'connecting';r.presence({door:1}).catch(()=>{});bfLobby();if(BF.srv)bfSend(true)}catch(e){BF.net='solo';BF.why=(e&&(e.code||e.message))||'error';bfLobby()}}
+function bfStop(){if(!BF.on)return;BF.on=false;try{BF.room&&BF.room.presence({door:null,srv:null,rd:null,ch:null,boss:null,pr:null,x:null,y:null,gy:null,hp:null,ko:null,r:null,dmg:null,f:null}).catch(()=>{})}catch(_){}try{BF.unp&&BF.unp()}catch(_){}BF.room=null}
 function bfJump(){if(!BF.me||BF.ko>0||(BF.z||0)>0)return;BF.vz=210;BF.z=.01;tone(520,.06,0,'square',.04);tone(780,.06,.05,'square',.04)}
 function bfThrow(){if(!BF.me||BF.ko>0||BF.cd>0)return;const b=bfBossState();if(!b||b.st!=='fight')return;BF.cd=.3;
  const tx=BF_BX+30,ty=(b.y||40)+30,sx=BF.x+8,sy=BF.y-(BF.z||0)-14,dx=tx-sx,T=Math.max(.35,dx/210),G2=260;
@@ -1963,7 +1964,7 @@ function bfPhase(){const b=bfBossState();return (b&&b.st)||'lobby'}
 function bfAllReady(){const ps=bfPlayers();return !!BF.me&&BF.rd&&ps.every(p=>p.presence.rd)}
 function bfHostStep(dt){let b=BF.boss;if(!b){const lb=BF.lastBoss;b=BF.boss=lb?{r:+lb.r||0,max:+lb.max||40,hp:+lb.hp||40,y:46,st:lb.st||'lobby',w:+lb.w||0,cd:+lb.cd||0,las:[],t:0,nx:1.5}:{r:0,max:40,hp:40,y:46,st:'lobby',w:0,cd:0,las:[],t:0,nx:2}}
  b.t+=dt;const n=1+bfPlayers().length;b.y=46;
- if(b.st==='lobby'){b.las=[];b.q=-1;if(bfAllReady()){b.st='count';b.cd=3}return}
+ if(b.st==='lobby'){b.las=[];b.q=-1;if(bfAllReady()&&(BF.go||bfPlayers().some(p=>p.presence.go))){b.st='count';b.cd=3}return}
  if(b.st==='count'){if(!bfAllReady()){b.st='lobby';return}b.cd-=dt;if(b.cd<=0){b.r++;b.max=30+20*n;b.hp=b.max;b.st='fight';b.nx=2;b.las=[];b.q=-1;b.qa=0}return}
  if(b.st==='won'){b.w+=dt;b.las=[];b.q=-1;if(b.w>7){b.st='lobby';b.w=0}return}
  b.qa=(b.qa||0)+dt;if(b.q==null){b.q=-1;b.qa=0}if(b.qa>(b.q<0?3:2.8)){if(b.q<0){b.q=Math.floor(Math.random()*BF_Q.length)}else b.q=-1;b.qa=b.q<0?-Math.random()*2:0}
@@ -1974,17 +1975,18 @@ function bfHostStep(dt){let b=BF.boss;if(!b){const lb=BF.lastBoss;b=BF.boss=lb?{
   const ox=BF_BX+23,oy=b.y+17,base=Math.atan2((t.y-10)-oy,t.x-ox);const shots=fr<.35?[-.22,0,.22]:fr<.7?(Math.random()<.5?[-.12,.12]:[0]):[0];
   shots.forEach(d=>b.las.push({g:base+d,a:0,id:Math.random().toString(36).slice(2,6)}));b.nx=(fr<.35?1.1:fr<.7?1.5:2)+Math.random()*.6}}
 function bfSend(force){if(!BF.room||!BF.srv)return;const now=performance.now();if(!force&&now-BF.pt<50)return;BF.pt=now;
- const p={srv:BF.srv,rd:BF.rd?1:0,ch:BF.me,x:Math.round(BF.x),y:Math.round(BF.y-(BF.z||0)),gy:Math.round(BF.y),f:BF.f,hp:BF.hp,ko:BF.ko>0?1:0,r:BF.dmgR||0,dmg:BF.dmg,pr:BF.pr.slice(-6).map(q=>[Math.round(q.x),Math.round(q.y),q.k])};
+ const p={door:1,srv:BF.srv,rd:BF.rd?1:0,go:BF.go?1:0,ch:BF.me,x:Math.round(BF.x),y:Math.round(BF.y-(BF.z||0)),gy:Math.round(BF.y),f:BF.f,hp:BF.hp,ko:BF.ko>0?1:0,r:BF.dmgR||0,dmg:BF.dmg,pr:BF.pr.slice(-6).map(q=>[Math.round(q.x),Math.round(q.y),q.k])};
  if(bfAmHost()&&BF.boss){const b=BF.boss;p.boss={r:b.r,max:b.max,hp:b.hp,y:Math.round(b.y),st:b.st,w:+(b.w||0).toFixed(2),cd:+(b.cd||0).toFixed(2),q:b.q==null?-1:b.q,las:b.las.map(l=>({g:+l.g.toFixed(3),a:+l.a.toFixed(2),id:l.id}))}}else p.boss=null;
  BF.room.presence(p).catch(()=>{})}
 function bfSrvName(v){return String(v||'').toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,20)||'big-e'}
 function bfJoin(name){BF.srv=bfSrvName(name);BF.me=null;BF.rd=false;BF.boss=null;BF.lastBoss=null;BF.dmg=0;BF.lastPh=null;SFX.door();bfSend(true);bfLobby(true)}
 function bfLeave(){BF.srv=null;BF.me=null;BF.rd=false;BF.boss=null;BF.lastBoss=null;if(BF.room)BF.room.presence({srv:null,rd:null,ch:null,boss:null}).catch(()=>{});bfLobby(true)}
-function bfReady(){if(!BF.me)return;BF.rd=!BF.rd;tone(BF.rd?880:440,.08,0,'square',.05);bfSend(true);bfLobby(true)}
-function bfPick(k){if(!BF.srv||!BF_CH.includes(k)||bfTaken()[k])return;if(BF.me===k)return;BF.me=k;BF.rd=false;BF.x=45+BF_CH.indexOf(k)*32+Math.random()*8;BF.y=150;BF.z=0;BF.vz=0;BF.hp=5;BF.ko=0;SFX.door();bfSend(true);bfLobby(true)}
-function bfNetLine(){const others=(BF.peers||[]).filter(p=>!bfMine(p)&&p.kind!=='agent').length;
+function bfStart(){if(!BF.me||!bfAllReady())return;BF.go=true;tone(660,.08,0,'square',.05);tone(990,.1,.08,'square',.05);bfSend(true);bfLobby(true)}
+function bfReady(){if(!BF.me)return;BF.rd=!BF.rd;BF.go=false;tone(BF.rd?880:440,.08,0,'square',.05);bfSend(true);bfLobby(true)}
+function bfPick(k){if(!BF.srv||!BF_CH.includes(k)||bfTaken()[k])return;if(BF.me===k)return;BF.me=k;BF.rd=false;BF.go=false;BF.x=45+BF_CH.indexOf(k)*32+Math.random()*8;BF.y=150;BF.z=0;BF.vz=0;BF.hp=5;BF.ko=0;SFX.door();bfSend(true);bfLobby(true)}
+function bfNetLine(){const at=(BF.peers||[]).filter(p=>!bfMine(p)&&p.kind!=='agent'&&p.presence&&p.presence.door),others=at.length,mine=at.filter(p=>p.isMe).length;
  const via=BF.room&&BF.room.kindName==='web'?' (web)':' (claude)';
- return BF.net==='online'?`online${via} · ${others} other ${others===1?'person':'people'} with this door open`:BF.net==='connecting'?'connecting…':'offline ('+esc(String(BF.why||'solo'))+') · you can still play solo'}
+ return BF.net==='online'?`online${via} · `+(others===0?'nobody else at this door yet':others===mine?'your other device is at this door':`${others} other${others===1?'':'s'} at this door`+(mine?` (incl. your other device)`:'')):BF.net==='connecting'?'connecting…':'offline ('+esc(String(BF.why||'solo'))+') · you can still play solo'}
 function bfLobby(force){const o=P.querySelector('#bfo'),h=P.querySelector('#bfh');if(!o)return;const ph=BF.srv?bfPhase():'none';
  if(BF.srv&&(ph==='fight'||ph==='won')){o.hidden=true;return}o.hidden=false;let html;
  if(!BF.srv){const sv=Object.entries(bfServers()).sort((a,b)=>b[1]-a[1]).slice(0,6);
@@ -1992,16 +1994,16 @@ function bfLobby(force){const o=P.querySelector('#bfo'),h=P.querySelector('#bfh'
    (sv.length?`<span>or hop into one that's open</span><div class="bfsv">${sv.map(([n,c])=>`<button data-bfs="${esc(n)}">${esc(n)} <em>${c} here</em></button>`).join('')}</div>`:`<span>friends join by typing the same server name</span>`)}
  else{const tk=bfTaken(),ps=bfPlayers(),mates=bfMates(),cnt=ph==='count'?Math.max(1,Math.ceil(+(bfBossState()||{}).cd||0)):0;
   const roster=[...(BF.me?[{n:BF_NM[BF.me]+' (you)',rd:BF.rd}]:[{n:'you · pick a character',rd:false}]),...ps.map(p=>({n:BF_NM[p.presence.ch],rd:!!p.presence.rd})),...mates.filter(p=>!BF_CH.includes(p.presence.ch)).map(()=>({n:'someone picking…',rd:false}))];
-  html=`<b>server: ${esc(BF.srv)}</b><span>${cnt?'starting in '+cnt+'…':BF.me?(BF.rd?'waiting for everyone to be ready':'hit ready when you are'):'pick who you are'} · ${bfNetLine()}</span>
+  html=`<b>server: ${esc(BF.srv)}</b><span>${cnt?'starting in '+cnt+'…':BF.me?(bfAllReady()?'everyone\'s ready · hit start':BF.rd?'waiting for everyone to be ready':'hit ready when you are'):'pick who you are'} · ${bfNetLine()}</span>
   <div class="bfp">${BF_CH.map(k=>`<button data-bfc="${k}" ${tk[k]?'disabled':''} class="${BF.me===k?'on':''}"><img src="${BFIMG[k].toDataURL()}" alt=""><i>${BF_NM[k]}</i>${tk[k]?'<em>taken</em>':BF.me===k?'<em>you</em>':''}</button>`).join('')}</div>
   <ul class="bfr">${roster.map(r=>`<li class="${r.rd?'y':''}">${r.rd?'✓':'·'} ${esc(r.n)}</li>`).join('')}</ul>
-  <div class="bfj"><button data-bfr ${BF.me?'':'disabled'} class="${BF.rd?'on':''}">${BF.rd?'ready ✓':'ready?'}</button><button data-bfl class="lt">leave server</button></div>`}
+  <div class="bfj">${bfAllReady()&&!cnt?`<button data-bfg class="go">${BF.go||bfPlayers().some(p=>p.presence.go)?'starting…':'▶ start game'}</button>`:''}<button data-bfr ${BF.me?'':'disabled'} class="${BF.rd?'on':''}">${BF.rd?'ready ✓':'ready?'}</button><button data-bfl class="lt">leave server</button></div>`}
  if(!force&&html===BF.lastHtml)return;const inp=o.querySelector('#bfsrv'),foc=inp&&document.activeElement===inp,val=inp&&inp.value;BF.lastHtml=html;o.innerHTML=html;
  const ni=o.querySelector('#bfsrv');if(ni){if(val!=null)ni.value=val;ni.oninput=()=>{BF.srvIn=ni.value};ni.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')bfJoin(ni.value)};if(foc)ni.focus()}
  if(h)h.textContent=TOUCH?'drag on the left to move · tap the right side to jump · ✦ to throw':'← → to move · ↑ to jump · space to throw circus stuff'}
 function bfLoop(now){if(!BF.on||!BF.c.isConnected){bfStop();return}const dt=Math.min(.05,(now-BF.last)/1000);BF.last=now;
  if(BF.srv){if(BF.me)bfStep(dt);else BF.boss=null;const b=bfBossState(),ph=(b&&b.st)||'lobby';
-  if(ph!==BF.lastPh){if(ph==='fight'){BF.hp=5;BF.ko=0;BF.inv=1;BF.pr=[];BF.z=0;BF.vz=0}if(ph==='lobby'&&BF.lastPh==='won'){BF.rd=false}BF.lastPh=ph;bfLobby(true)}
+  if(ph!==BF.lastPh){if(ph==='fight'){BF.hp=5;BF.ko=0;BF.inv=1;BF.pr=[];BF.z=0;BF.vz=0}if(ph==='lobby'){BF.go=false;if(BF.lastPh==='won')BF.rd=false}BF.lastPh=ph;bfLobby(true)}
   bfSend(false)}
  if(now-(BF.lt||0)>200){BF.lt=now;bfLobby()}bfDraw(now);requestAnimationFrame(bfLoop)}
 function bfLasers(b){if(!b)return[];const ag=b._at&&BF.room&&!bfAmHost()?(Date.now()-b._at)/1000:0;return (b.las||[]).map(l=>({g:l.g,a:l.a+ag,id:l.id})).filter(l=>l.a<1.05)}
