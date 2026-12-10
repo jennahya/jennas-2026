@@ -536,7 +536,7 @@ button{font:inherit;cursor:pointer}
 .bfh{max-width:min(100%,64cqw);margin:.6em auto 0;text-align:center;font:500 clamp(11px,1.1cqw,13px)/1.3 system-ui,sans-serif;opacity:.75}
 @media (max-width:600px){.bfw,.bfh{max-width:100%}}
 .bfw{container-type:inline-size}
-.bfbub{position:absolute;transform:translateY(-100%);background:#fff;color:#000;border:2px solid #000;box-shadow:2px 2px 0 #000;padding:.25em .55em;font:600 2.6cqw/1.15 var(--px);white-space:nowrap;line-height:1.2;pointer-events:none}
+.bfbub{position:absolute;transform:translateY(-100%);background:#fff;color:#000;border:2px solid #000;box-shadow:2px 2px 0 #000;padding:.25em .55em;font:600 2.6cqw/1.15 var(--px);white-space:normal;width:max-content;max-width:54cqw;line-height:1.2;pointer-events:none}
 .bfbub.sm{font-size:1.9cqw;padding:.15em .45em}
 .bfbub[hidden]{display:none}
 .bfbub::after{content:"";position:absolute;bottom:-7px;right:12%;border:5px solid transparent;border-top-color:#000;border-bottom:0}
@@ -1898,7 +1898,7 @@ function bfBoss(glow){const c=document.createElement('canvas');c.width=30;c.heig
 function bfPile(){const c=document.createElement('canvas');c.width=26;c.height=10;const g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
  R('#000',0,3,26,7);R('#221b4d',1,4,24,5);R('#2e2666',3,4,8,2);R('#4a4a58',15,4,9,3);R('#bfb7ff',8,6,1,1);R('#bfb7ff',12,7,1,1);
  R('#000',8,0,10,3);R('#101018',9,1,3,1);R('#101018',14,1,3,1);return c}
-const BF_Q=["man's gotta have a hobby","yeah my bitch she bad","how deep does the rabbit hole go","i know about oculus"];
+const BF_Q=["man's gotta have a hobby","yeah my bitch she bad","how deep does the rabbit hole go","i know about oculus","sensual sounds with a siren tomorrow, we need you","you don't know how to take someone out","that waitress was kissing all up on my neck","come out tonight weirdo, i got a gf from iran going"];
 function bfBubble(g,txt,x,y,left,sm){(BF.bub||(BF.bub=[])).push({txt,x,y,left,sm})}
 function bfBubSync(){const w=BF.c&&BF.c.parentNode;if(!w)return;let els=w.querySelectorAll('.bfbub');const L=BF.bub||[];
  while(els.length<L.length){const d=document.createElement('div');d.className='bfbub';w.appendChild(d);els=w.querySelectorAll('.bfbub')}
