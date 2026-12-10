@@ -1902,7 +1902,21 @@ function bfInit(){const c=P.querySelector('#bfc');if(!c)return;const g=c.getCont
  c.addEventListener('pointermove',e=>{if(!BF.tch||e.pointerId!==BF.tch.id)return;const r=c.getBoundingClientRect();BF.tch.x=(e.clientX-r.left)/r.width*320;BF.tch.y=(e.clientY-r.top)/r.height*180});
  const up=e=>{if(BF.tch&&e.pointerId===BF.tch.id)BF.tch=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
 let BFROOM=null;
-async function bfConnect(){try{if(!BFROOM){if(!(window.claude&&claude.use)){BF.net='solo';bfLobby();return}BFROOM=await claude.use('room')}
+/* off Claude (GitHub Pages): peer-to-peer over WebRTC (trystero, bundled as mp.js), shaped like the room capability */
+async function bfP2P(){if(!window.TRYSTERO)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='mp.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+ const room=TRYSTERO.joinRoom({appId:'jennas-2026-big-e'},'final-boss'),me=(await room.getSelf()).peerId,st=room.makeAction('st'),map=new Map(),subs=new Set();
+ let mine={},myAt=Date.now(),snap=Object.freeze([]),dirty=true,lastSend=0;
+ const ok=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ const build=()=>{snap=Object.freeze([{peer:me,isMe:true,sameTab:true,kind:'viewer',presence:mine,updatedAt:myAt},...[...map].map(([id,v])=>({peer:id,isMe:false,sameTab:false,kind:'viewer',presence:v.p,updatedAt:v.at}))]);dirty=false;subs.forEach(f=>{try{f({peers:snap})}catch(_){}})};
+ st.onMessage((d,ctx)=>{if(!ok(d))return;map.set(ctx.peerId,{p:Object.freeze(d),at:Date.now()});dirty=true});
+ room.onPeerJoin(({peerId})=>{map.has(peerId)||map.set(peerId,{p:{},at:Date.now()});dirty=true;st.send(mine,{target:peerId}).catch(()=>{})});
+ room.onPeerLeave(({peerId})=>{map.delete(peerId);dirty=true});
+ setInterval(()=>{const now=Date.now();for(const[id,v]of map)if(now-v.at>8000){map.delete(id);dirty=true}if(now-lastSend>1000&&Object.keys(mine).length){lastSend=now;st.send(mine).catch(()=>{})}if(dirty)build()},60);
+ build();
+ return{peers:()=>snap,connected:()=>true,onPeers(f){subs.add(f);setTimeout(()=>f({peers:snap}),0);return()=>subs.delete(f)},
+  presence(patch){const n={...mine};for(const k in patch){if(patch[k]===null)delete n[k];else n[k]=patch[k]}mine=Object.freeze(n);myAt=Date.now();dirty=true;lastSend=Date.now();return st.send(mine).catch(()=>{})},
+  leave:()=>room.leave()}}
+async function bfConnect(){try{if(!BFROOM){BFROOM=(window.claude&&claude.use)?await claude.use('room'):null;if(!BFROOM&&!(window.claude&&claude.use))BFROOM=await bfP2P()}
  if(!BF.on)return;if(!BFROOM){BF.net='solo';bfLobby();return}const r=BFROOM;BF.room=r;BF.peers=r.peers();
  BF.unp=r.onPeers(ch=>{BF.peers=ch.peers;BF.net='online';if(!BF.me)bfLobby()},()=>{BF.room=null;BF.net='solo';bfLobby()});
  BF.net=r.connected()?'online':'connecting';bfLobby();if(BF.me)bfSend(true)}catch(e){BF.net='solo';bfLobby()}}
@@ -1937,7 +1951,7 @@ function bfSend(force){if(!BF.room)return;const now=performance.now();if(!force&
  BF.room.presence(p).catch(()=>{})}
 function bfLoop(now){if(!BF.on||!BF.c.isConnected){bfStop();return}const dt=Math.min(.05,(now-BF.last)/1000);BF.last=now;
  if(BF.me){bfStep(dt);bfSend(false)}bfDraw(now);requestAnimationFrame(bfLoop)}
-function bfLasers(b){if(!b)return[];const ag=b._at&&BF.room&&!bfAmHost()?(performance.now()-b._at)/1000:0;return (b.las||[]).map(l=>({g:l.g,a:l.a+ag,id:l.id})).filter(l=>l.a<1.05)}
+function bfLasers(b){if(!b)return[];const ag=b._at&&BF.room&&!bfAmHost()?(Date.now()-b._at)/1000:0;return (b.las||[]).map(l=>({g:l.g,a:l.a+ag,id:l.id})).filter(l=>l.a<1.05)}
 function bfStep(dt){if(bfAmHost())bfHostStep(dt);else BF.boss=null;const b=bfBossState();
  if(b&&b.r!==BF.dmgR){BF.dmgR=b.r;BF.dmg=0}
  BF.cd-=dt;BF.inv-=dt;if(BF.ko>0){BF.ko-=dt;if(BF.ko<=0){BF.hp=5;BF.inv=1.5}}
