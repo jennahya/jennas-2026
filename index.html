@@ -1307,7 +1307,7 @@ function floor(dk){const k=bg.width/W,vx=W/2,vy=G-50,off=S.cam%32;bx.fillStyle=d
  bx.fillStyle='#fff';bx.fillRect(0,G*k,bg.width,2*k);bx.fillStyle='#000';bx.fillRect(0,(G+2)*k,bg.width,k)}
 function ramp(){for(let a=0;a<=RW;a++){const y=yr(a)|0;rect('#000',a,y,1,G-y);rect('#fff',a,y,1,2);rect('#000',a,y+2,1,1)}}
 function icon(k,ox,oy){ICON[k].forEach((r,y)=>[...r].forEach((c,i)=>{if(c!=='.')rect(c==='r'?RED:'#fff',ox+i,oy+y,1,1)}))}
-function doorAt(i,n){return n>4?{x:Math.round(62+i*Math.min(36,217/(n-1))),y:G-28}:{x:Math.round(128+(i+.5)*176/n-9),y:G-28}}
+function doorAt(i,n){return n>4?{x:Math.round(60+i*Math.min(36,186/(n-1))),y:G-28}:{x:Math.round(128+(i+.5)*176/n-9),y:G-28}}
 function doors(){const sl=slide(),n=sl.choices.length;x.font='8px "Press Start 2P"';x.textBaseline='top';
  for(let i=0;i<n;i++){const d=doorAt(i,n),op=i===S.open?S.op:0,right=i===sl.answer;
   if(S.pit===i){rect('#000',d.x-3,G,24,H-G);rect('#fff',d.x-4,G,1,H-G);rect('#fff',d.x+21,G,1,H-G)}
