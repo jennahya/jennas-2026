@@ -1893,21 +1893,25 @@ function bfBubSync(){const w=BF.c&&BF.c.parentNode;if(!w)return;let els=w.queryS
 const BF={on:false};window.__BF=BF;
 function bfInit(){const c=P.querySelector('#bfc');if(!c)return;const g=c.getContext('2d');g.imageSmoothingEnabled=false;bfImgs();
  Object.assign(BF,{on:true,c,g,me:null,x:60,y:120,f:1,hp:5,inv:0,ko:0,dmg:0,r:0,pr:[],cd:0,fx:[],peers:[],room:null,lobby:null,host:true,boss:null,lastBoss:null,last:performance.now(),pt:0,id:0,keys:{},msg:'',tch:null});
- bfLobby();requestAnimationFrame(bfLoop);
- if(window.claude&&claude.use)claude.use('room').then(async room=>{if(!room||!BF.on)return;try{const r=await room.join('big-e');if(!BF.on){r.leave();return}BF.room=r;
-   r.onPeers(ch=>{BF.peers=ch.peers;if(!BF.me)bfLobby()},()=>{BF.room=null});bfLobby()}catch(e){}}).catch(()=>{});
+ BF.net='connecting';bfLobby();requestAnimationFrame(bfLoop);
+ BF.net='connecting';bfConnect();
  c.addEventListener('pointerdown',e=>{if(!BF.me)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,y=(e.clientY-r.top)/r.height*180;
   if(e.pointerType==='mouse'){bfThrow();return}if(x>=272&&y>=128){bfThrow();return}if(x<160){BF.tch={id:e.pointerId,x,y};try{c.setPointerCapture(e.pointerId)}catch(_){}}else bfJump()});
  c.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,y=(e.clientY-r.top)/r.height*180;BF.cat=x>=6&&x<=30&&y>=138&&y<=153}});
  c.addEventListener('pointerleave',()=>{BF.cat=false});
  c.addEventListener('pointermove',e=>{if(!BF.tch||e.pointerId!==BF.tch.id)return;const r=c.getBoundingClientRect();BF.tch.x=(e.clientX-r.left)/r.width*320;BF.tch.y=(e.clientY-r.top)/r.height*180});
  const up=e=>{if(BF.tch&&e.pointerId===BF.tch.id)BF.tch=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
-function bfStop(){if(!BF.on)return;BF.on=false;try{BF.room&&BF.room.leave()}catch(_){}BF.room=null}
+let BFROOM=null;
+async function bfConnect(){try{if(!BFROOM){if(!(window.claude&&claude.use)){BF.net='solo';bfLobby();return}BFROOM=await claude.use('room')}
+ if(!BF.on)return;if(!BFROOM){BF.net='solo';bfLobby();return}const r=BFROOM;BF.room=r;BF.peers=r.peers();
+ BF.unp=r.onPeers(ch=>{BF.peers=ch.peers;BF.net='online';if(!BF.me)bfLobby()},()=>{BF.room=null;BF.net='solo';bfLobby()});
+ BF.net=r.connected()?'online':'connecting';bfLobby();if(BF.me)bfSend(true)}catch(e){BF.net='solo';bfLobby()}}
+function bfStop(){if(!BF.on)return;BF.on=false;try{BF.room&&BF.room.presence({ch:null,boss:null,pr:null,x:null,y:null,gy:null,hp:null,ko:null,r:null,dmg:null,f:null}).catch(()=>{})}catch(_){}try{BF.unp&&BF.unp()}catch(_){}BF.room=null}
 function bfTaken(){const t={};(BF.peers||[]).forEach(p=>{if(!(p.isMe&&p.sameTab)&&p.presence&&p.presence.ch)t[p.presence.ch]=1});return t}
 function bfLobby(){const o=P.querySelector('#bfo'),h=P.querySelector('#bfh');if(!o)return;if(BF.me){o.hidden=true;return}o.hidden=false;const tk=bfTaken(),n=Object.keys(tk).length;
- o.innerHTML=`<b>the Big E awaits</b><span>${BF.room?(n?n+' in the fight · pick who you are':'pick who you are · friends who open this door join you'):'pick who you are'}</span><div class="bfp">${BF_CH.map(k=>`<button data-bfc="${k}" ${tk[k]?'disabled':''}><img src="${BFIMG[k].toDataURL()}" alt=""><i>${BF_NM[k]}</i>${tk[k]?'<em>in game</em>':''}</button>`).join('')}</div>`;
+ o.innerHTML=`<b>the Big E awaits</b><span>${BF.net==='online'?(n?n+' already fighting · pick who you are':'pick who you are · anyone who opens this door joins your fight'):BF.net==='connecting'?'connecting… · pick who you are':'solo mode · pick who you are'}</span><div class="bfp">${BF_CH.map(k=>`<button data-bfc="${k}" ${tk[k]?'disabled':''}><img src="${BFIMG[k].toDataURL()}" alt=""><i>${BF_NM[k]}</i>${tk[k]?'<em>in game</em>':''}</button>`).join('')}</div>`;
  if(h)h.textContent=TOUCH?'drag on the left to move · tap the right side to jump · ✦ to throw':'← → to move · ↑ to jump · space to throw circus stuff'}
-function bfPick(k){if(bfTaken()[k])return;BF.me=k;BF.x=40+Math.random()*60;BF.y=150;BF.z=0;BF.vz=0;BF.hp=5;BF.ko=0;P.querySelector('#bfo').hidden=true;SFX.door();bfSend(true)}
+function bfPick(k){if(bfTaken()[k])return;BF.me=k;BF.x=45+BF_CH.indexOf(k)*32+Math.random()*8;BF.y=150;BF.z=0;BF.vz=0;BF.hp=5;BF.ko=0;P.querySelector('#bfo').hidden=true;SFX.door();bfSend(true)}
 function bfJump(){if(!BF.me||BF.ko>0||(BF.z||0)>0)return;BF.vz=210;BF.z=.01;tone(520,.06,0,'square',.04);tone(780,.06,.05,'square',.04)}
 function bfThrow(){if(!BF.me||BF.ko>0||BF.cd>0)return;const b=bfBossState();if(!b||b.st!=='fight')return;BF.cd=.3;
  const tx=BF_BX+30,ty=(b.y||40)+30,sx=BF.x+8,sy=BF.y-(BF.z||0)-14,dx=tx-sx,T=Math.max(.35,dx/210),G2=260;
