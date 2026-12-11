@@ -545,7 +545,8 @@ button{font:inherit;cursor:pointer}
 .bfj input{font:600 14px/1 system-ui,sans-serif;padding:7px 9px;border:2px solid #000;box-shadow:3px 3px 0 #000;width:12em;color:#000;background:#fff}
 .bfj button,.bfsv button{background:#fff;color:#000;border:2px solid #000;box-shadow:3px 3px 0 #000;padding:7px 12px;font:700 13px/1 system-ui,sans-serif;cursor:pointer}
 .bfj button.on,.bfp button.on,.bfp button.on:hover,.bfj button.on:hover{background:#0b0bdf;color:#fff}.bfj button.lt{background:transparent;color:#fff;border-color:#fff;box-shadow:none;font-weight:500}
-.bfj button.go{background:#0b0bdf;color:#fff;font-size:15px;padding:9px 16px}.bfj button:disabled{opacity:.45;cursor:not-allowed}
+.bfbtns{display:grid;grid-template-columns:repeat(3,minmax(0,8.5em));gap:8px;justify-content:center}.bfbtns button{width:100%;height:2.6em;margin:0;box-sizing:border-box;padding:0 6px;font:700 13px/1 system-ui,sans-serif;white-space:nowrap;display:flex;align-items:center;justify-content:center}
+.bfbtns button.bfgo{background:#0b0bdf;color:#fff}.bfbtns button.bfgo:disabled,.bfbtns button:disabled{opacity:1;background:#cfd0d8;color:#6a6a78;box-shadow:3px 3px 0 #000}.bfbtns button.lt{border:2px solid #fff;box-shadow:none}.bfj button:disabled{opacity:.45;cursor:not-allowed}
 .bfsv{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.bfsv em{font-style:normal;opacity:.6;font-weight:500}
 .bfr{list-style:none;margin:0;padding:0;display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;font:500 13px/1.3 system-ui,sans-serif}
 .bfr li{opacity:.7}.bfr li.y{opacity:1;color:#9dffb0}
@@ -2004,7 +2005,7 @@ function bfLobby(force){const o=P.querySelector('#bfo'),h=P.querySelector('#bfh'
   html=`<b>server: ${esc(BF.srv)}</b><span>${cnt?'starting in '+cnt+'…':BF.me?(bfAllReady()?'everyone\'s ready · hit start':BF.rd?'waiting for everyone to be ready':'hit ready when you are'):'pick who you are'} · ${bfNetLine()}</span>
   <div class="bfp">${BF_CH.map(k=>`<button data-bfc="${k}" ${tk[k]?'disabled':''} class="${BF.me===k?'on':''}"><img src="${BFIMG[k].toDataURL()}" alt=""><i>${BF_NM[k]}</i>${tk[k]?'<em>taken</em>':BF.me===k?'<em>you</em>':''}</button>`).join('')}</div>
   <ul class="bfr">${roster.map(r=>`<li class="${r.rd?'y':''}">${r.rd?'✓':'·'} ${esc(r.n)}</li>`).join('')}</ul>
-  <div class="bfj">${bfAllReady()&&!cnt?`<button data-bfg class="go">${BF.go||bfPlayers().some(p=>p.presence.go)?'starting…':'▶ start game'}</button>`:''}<button data-bfr ${BF.me?'':'disabled'} class="${BF.rd?'on':''}">${BF.rd?'ready ✓':'ready?'}</button><button data-bfl class="lt">leave server</button></div>`}
+  <div class="bfj bfbtns"><button data-bfr ${BF.me?'':'disabled'} class="${BF.rd?'on':''}">${BF.rd?'✓ ready':'ready'}</button><button data-bfg class="bfgo" ${bfAllReady()?'':'disabled'}>▶ start game</button><button data-bfl class="lt">leave</button></div>`}
  if(!force&&html===BF.lastHtml)return;const inp=o.querySelector('#bfsrv'),foc=inp&&document.activeElement===inp,val=inp&&inp.value;BF.lastHtml=html;o.innerHTML=html;
  const ni=o.querySelector('#bfsrv');if(ni){if(val!=null)ni.value=val;ni.oninput=()=>{BF.srvIn=ni.value};ni.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')bfJoin(ni.value)};if(foc)ni.focus()}
  if(h)h.textContent=TOUCH?'drag on the left to move · tap the right side to jump · ✦ to throw':'← → to move · ↑ to jump · space to throw circus stuff'}
