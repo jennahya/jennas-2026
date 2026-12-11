@@ -1409,7 +1409,7 @@ addEventListener('keydown',e=>{if(ED.open||e.target.closest('input,textarea,sele
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){if(P.querySelector('.cg')){e.preventDefault();cscroll(e.key==='ArrowRight'?1:-1);return}if(P.querySelector('.ms')){e.preventDefault();mstep(e.key==='ArrowRight'?1:-1)}return}
  if(e.key==='Enter'||e.key===' '){const b=P.className!=='hide'&&P.querySelector('.go');if(b){e.preventDefault();b.click()}}});
 const snd=document.getElementById('snd');
-snd.addEventListener('click',()=>{muted=!muted;snd.classList.toggle('off',muted)});
+snd.addEventListener('click',()=>{muted=!muted;snd.classList.toggle('off',muted);if(typeof bfMusic==='function'&&BF.on)bfMusic(!muted)});
 document.getElementById('fs').addEventListener('click',()=>{const c=document.getElementById('cab');try{document.fullscreenElement?document.exitFullscreen():c.requestFullscreen().catch(()=>{})}catch(e){}});
 document.getElementById('rs').addEventListener('click',titleScreen);
 
@@ -1907,7 +1907,7 @@ function bfBubSync(){const w=BF.c&&BF.c.parentNode;if(!w)return;let els=w.queryS
 const BF={on:false};window.__BF=BF;
 function bfInit(){const c=P.querySelector('#bfc');if(!c)return;const g=c.getContext('2d');g.imageSmoothingEnabled=false;bfImgs();
  Object.assign(BF,{on:true,c,g,me:null,x:60,y:120,f:1,hp:5,inv:0,ko:0,dmg:0,r:0,pr:[],cd:0,fx:[],peers:[],room:null,lobby:null,host:true,boss:null,lastBoss:null,last:performance.now(),pt:0,id:0,keys:{},msg:'',tch:null});
- BF.net='connecting';BF.srv=null;BF.rd=false;BF.lastHtml='';bfLobby(true);requestAnimationFrame(bfLoop);
+ bfMusic(true);BF.net='connecting';BF.srv=null;BF.rd=false;BF.lastHtml='';bfLobby(true);requestAnimationFrame(bfLoop);
  BF.net='connecting';bfConnect();
  c.addEventListener('pointerdown',e=>{if(!BF.me)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*320,y=(e.clientY-r.top)/r.height*180;
   if(e.pointerType==='mouse'){bfThrow();return}if(x>=272&&y>=128){bfThrow();return}if(x<160){BF.tch={id:e.pointerId,x,y};try{c.setPointerCapture(e.pointerId)}catch(_){}}else bfJump()});
@@ -1945,7 +1945,14 @@ async function bfConnect(){try{if(!BFROOM){BFROOM=(window.claude&&claude.use)?aw
  BF.unp=r.onPeers(ch=>{BF.peers=ch.peers;BF.net=r.connected()?'online':'connecting';bfLobby()},e=>{BF.room=null;BF.net='solo';BF.why=(e&&e.code)||'error';bfLobby()});
  try{r.onConnection&&r.onConnection(c=>{if(BF.room===r){BF.net=c?'online':'connecting';bfLobby()}},e=>{BF.why=(e&&e.code)||'error'})}catch(_){}
  BF.net=r.connected()?'online':'connecting';r.presence({door:1}).catch(()=>{});bfLobby();if(BF.srv)bfSend(true)}catch(e){BF.net='solo';BF.why=(e&&(e.code||e.message))||'error';bfLobby()}}
-function bfStop(){if(!BF.on)return;BF.on=false;try{BF.room&&BF.room.presence({door:null,srv:null,rd:null,ch:null,boss:null,pr:null,x:null,y:null,gy:null,hp:null,ko:null,r:null,dmg:null,f:null}).catch(()=>{})}catch(_){}try{BF.unp&&BF.unp()}catch(_){}BF.room=null}
+/* boss music: decoded once, looped sample-exact through Web Audio so there is no gap between plays */
+const BFM={buf:null,p:null,src:null,g:null};window.__BFM=BFM;
+function bfMusic(on){try{if(!on||muted||!BF.on){if(BFM.src){try{BFM.src.stop()}catch(_){}BFM.src.disconnect();BFM.src=null}return}
+ AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(BFM.src)return;
+ const go=()=>{if(!BF.on||muted||BFM.src||!BFM.buf)return;BFM.g=BFM.g||AC.createGain();BFM.g.gain.value=.55;BFM.g.connect(AC.destination);
+  const s=AC.createBufferSource();s.buffer=BFM.buf;s.loop=true;s.connect(BFM.g);s.start();BFM.src=s};
+ if(BFM.buf)go();else{BFM.p=BFM.p||fetch('boss.wav').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,no)=>AC.decodeAudioData(a,ok,no))).then(b=>{BFM.buf=b}).catch(()=>{BFM.p=null});BFM.p.then(go)}}catch(_){}}
+function bfStop(){if(!BF.on)return;BF.on=false;bfMusic(false);try{BF.room&&BF.room.presence({door:null,srv:null,rd:null,ch:null,boss:null,pr:null,x:null,y:null,gy:null,hp:null,ko:null,r:null,dmg:null,f:null}).catch(()=>{})}catch(_){}try{BF.unp&&BF.unp()}catch(_){}BF.room=null}
 function bfJump(){if(!BF.me||BF.ko>0||(BF.z||0)>0)return;BF.vz=210;BF.z=.01;tone(520,.06,0,'square',.04);tone(780,.06,.05,'square',.04)}
 function bfThrow(){if(!BF.me||BF.ko>0||BF.cd>0)return;const b=bfBossState();if(!b||b.st!=='fight')return;BF.cd=.3;
  const tx=BF_BX+30,ty=(b.y||40)+30,sx=BF.x+8,sy=BF.y-(BF.z||0)-14,dx=tx-sx,T=Math.max(.35,dx/210),G2=260;
