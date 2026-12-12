@@ -551,6 +551,8 @@ button{font:inherit;cursor:pointer}
 .bfr{list-style:none;margin:0;padding:0;display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;font:500 13px/1.3 system-ui,sans-serif}
 .bfr li{opacity:.7}.bfr li.y{opacity:1;color:#9dffb0}
 .bfp button.on em{opacity:.9}
+.bfp{flex-wrap:nowrap}.bfp button{flex:0 1 84px;min-width:0}
+@container (max-width:560px){.bfo{gap:.45em;padding:6px}.bfp{gap:6px}.bfp button{padding:4px 2px;font-size:11px;gap:2px}.bfp button img{width:28px}.bfp button i{font-size:10px;letter-spacing:-.02em}.bfp button em{font-size:9px}.bfo>span{font-size:11px}.bfr{font-size:11px}.bfbtns button{height:2.3em;font-size:12px}}
 </style>
 <script>
 {
@@ -1881,9 +1883,11 @@ const BFS={
   rows:["......bbbb......",".....bBBBBb.....","....bBBBBBBb....","....bBBBBBBb....","...kkwkBkwkk....","....bBBBBBBb....","....bBkkkkBb....",".....bBBBBb.....","......bBBb......","....KKBBBBKK....","...KKKBkkBKKK...","...KKBBBBBBKK...","...KKBBBBBBKK...","...BKKBBBBKKB...","...B.KddddK.B...",".....dDddDdd.....",".....dd..dd.....",".....BB..BB.....",".....BB..BB.....",".....BB..BB.....","....kkk..kkk...."]},
  raymond:{n:'Raymond',pal:{W:'#fbf8ee',V:'#ded8c4',o:'#ff7a3a',h:'#141016',H:'#3a2c3e',s:'#efc19c',k:'#0b0b0b',y:'#f3b21b',Y:'#e09a10'},
   rows:[".....oo.o.......","....oooWWo......","...WWWWWWWW.....","..WWhHhhhHhW....",".hWhHssssshhW...",".hHhskssksHhW...",".hhhssssssyyY...",".HhhskkkkssyY...",".hhHhssssshhW...",".hHhWWWWWWhHh...",".hhWWWWWWWWWhh..",".hWVWWWWWWWWVh..",".WVVWWWWWWWVVW..","..WWWWWWWWWWW...","..WWWWWWWWWWW...","...WWWVVVWWW....","....WWWWWWW.....",".....y...y......",".....y...y......","....yyy.yyy....."]},
+ anna:{n:'Anna',pal:{r:'#e8242a',R:'#ff6a50',c:'#2c2c30',C:'#45454c',s:'#f0c8b0',k:'#0b0b0b',K:'#24242c',g:'#a8e0c0'},
+  rows:["....cCCCCc......","...cCCCCCCcc....","...cccccccccc...","...rrsssssr.....","..rRskssksr.....","..rrssssssrg....","..rRsskkssRg....","..rrrssssrrr....","..rRrKKKKrRr....","..rrKKKKKKrr....",".rRKKKKKKKKRr...",".rrKKKKKKKKrr...","..rsKKKKKKsr....","..r.KKKKKK.r....","....KKKKKK......","....kk..kk......","....kk..kk......","....kk..kk......","...kkk..kkk....."]},
  eliza:{n:'Eliza',pal:{h:'#7a4a2a',H:'#b07a48',s:'#f2cdb6',k:'#0b0b0b',l:'#c4505c',K:'#1d1d22',p:'#f4a8c8',r:'#7a1f24',w:'#f3ece0'},
   rows:["....hHhhHh......","...hHhhhhHh.....","..hHhssssshH....","..hhsksskshh....","..Hhsssssshh....","..hhsslsssHh....",".hHhhssssshhH...",".hhH.KssK.Hhh...",".hHhKKKKKKhHh...","..hhKKpKKKhh....","..hsKKpsKKsh....","...sKKKKKKs.....","....KKKKKK......","....rwrrwr......","....rwrrwr......","....rw..rw......","....rw..rw......","....rw..rw......","....rw..rw......","...kkk..kkk....."]}};
-const BF_CH=['jenna','samea','raymond','eliza'],BF_NM={jenna:'Jenna',samea:'Samea',raymond:'Raymond',eliza:'Eliza'};
+const BF_CH=['jenna','samea','raymond','eliza','anna'],BF_NM={jenna:'Jenna',samea:'Samea',raymond:'Raymond',eliza:'Eliza',anna:'Anna'};
 let BFIMG=null;function bfImgs(){if(BFIMG)return BFIMG;BFIMG={};for(const k in BFS)BFIMG[k]=bakeMap(BFS[k].rows,BFS[k].pal);BFIMG.jenna=FR[0];BFIMG.boss=bfBoss(false);BFIMG.bossG=bfBoss(true);BFIMG.pile=bfPile();BFIMG.cat=bakeMap(['.o.....o.............','.oo...oo.............','ooooooooo............','okokokokooooooooooo..','ookoookooOoOoOoOooo..','okokokokoooooooooooo.','ooooooooOoOoOoOooo.oo','.ooopoo..o.o...o.o..o','.........o.o...o.o...'],{o:'#e8913a',O:'#b8621e',k:'#0b0b0b',p:'#f48aa0'});BFIMG.julio=bakeMap(['....hhhhh.....','...hhhhhhh....','...hhssshh....','...kkgkkgk....','...skkskks....','...sbbbbbs....','....sskss.....','.....sss......','....TTtTT.....','...sTTtTTs....','...sTTTTTs....','...s.TTT.s....','....jjjjj.....','....jj.jj.....','....jj.jj.....','....jj.jj.....','...kkk.kkk....'],{h:'#0d0a0a',s:'#e9b892',k:'#0b0b0b',g:'#6a6a88',b:'#1a1010',T:'#26262e',t:'#3a3a46',j:'#18181e'});return BFIMG}
 function bfBoss(glow){const c=document.createElement('canvas');c.width=30;c.height=52;const g=c.getContext('2d'),R=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
  R('#000',6,17,18,35);R('#221b4d',7,18,16,34);R('#2e2666',8,19,3,32);R('#2e2666',19,19,3,32);
